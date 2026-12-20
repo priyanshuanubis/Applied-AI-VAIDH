@@ -292,7 +292,7 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
 
             <div className="h-[560px] overflow-auto bg-[var(--surface-muted)] p-5">
               <img
-                src={selectedDoc.preview_url}
+                src={`${import.meta.env.BASE_URL}${selectedDoc.preview_url.replace(/^\//, '')}`}
                 alt={fullDocTitle(selectedDoc)}
                 style={zoom === 100 ? undefined : { width: `${zoom}%`, maxWidth: 'none' }}
                 className={`mx-auto block rounded-lg bg-white object-contain shadow-md ring-1 ring-black/5 ${

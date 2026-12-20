@@ -1,6 +1,8 @@
 # Vaidh — Applied AI Legal Assistant
 
-**Live Web Demo:** https://glen-melanospermous-adolescently.ngrok-free.dev *(active when the local Streamlit + `ngrok` tunnel is running; see [Section 4](#4-web-deployment-hosting-beyond-localhost) for permanent cloud deployment via Docker / Hugging Face Spaces)*
+**Permanent Web Deployment (GitHub Pages):** `https://priyanshuanubis.github.io/Applied-AI-VAIDH/` *(auto-deployed from `frontend/dist` via [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) and the `gh-pages` branch; zero-backend offline bundle included)*  
+**Live Local Tunnel (`ngrok`):** https://glen-melanospermous-adolescently.ngrok-free.dev *(mirrors the live local Vite + FastAPI workbench when running on this machine)*  
+**Full Python Backend Hosting:** See [Section 4](#4-web-deployment-hosting-beyond-localhost) for **Vercel** and **Hugging Face Spaces (Docker, 16 GB RAM)** setup.
 
 Local, CPU-runnable legal document analysis, retrieval, GraphRAG, reranking, claim-verification, and meeting-understanding application built for the **Exploration Lab, IIT Kanpur — Applied AI Developer Assignment**.
 
@@ -83,7 +85,12 @@ python src/generate_report.py
 # Run edge-case & UI test suite
 pytest tests/test_edge_cases.py -v
 
-# Launch the interactive Vaidh UI locally
+# Launch the React SaaS frontend + FastAPI backend locally
+python src/api_server.py
+# In a second terminal:
+cd frontend && npm install && npm run dev
+
+# (Optional) Launch the legacy Streamlit prototype locally
 streamlit run app.py
 ```
 
@@ -91,30 +98,43 @@ streamlit run app.py
 
 ## 4. Web Deployment (Hosting Beyond Localhost)
 
-Vaidh loads EasyOCR, `BAAI/bge-small-en-v1.5`, and two `all-MiniLM-L6-v2` checkpoints (~1.2–1.8 GB RSS at peak), so **16 GB RAM free Hugging Face Spaces (Docker SDK)** or a **2+ GB RAM container host** is recommended over 1 GB RAM shared tiers. Note: verify assignment data-sharing restrictions before publishing any supplied `Data/` files to a public repository.
+Vaidh supports **both permanent zero-cold-start static hosting** (the React + TypeScript workspace bundles `vaidhBundle.json` and pre-rendered PDF page PNGs so all 5 tabs work offline in the browser with zero server required) and **full live Python/ML hosting** (EasyOCR, `BAAI/bge-small-en-v1.5`, and two `all-MiniLM-L6-v2` checkpoints, ~1.2–1.8 GB RSS at peak).
 
-### Option A: Hugging Face Spaces (Recommended Free 16 GB RAM Cloud Host)
-1. Create a new **Space** on Hugging Face and select **Docker** as the Space SDK (Streamlit-over-Docker is configured in [`Dockerfile`](Dockerfile) listening on port `7860` with healthcheck `/_stcore/health`).
-2. Push this repository (including `artifacts/` or set Git LFS for `artifacts/models/*.safetensors` > 10 MB and `.npy` files) to the Space remote:
+### Option A: GitHub Pages (Permanent 24/7 Static Frontend — Preconfigured)
+- Workflow: [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) builds `frontend/` (`npm ci && npm run build`) on every push to `main` and publishes `frontend/dist/` using relative `./` asset paths (`frontend/vite.config.ts`).
+- Pre-built `gh-pages` branch is also pushed with `frontend/dist/`.
+- **One-time repo toggle (if not already enabled):** Open GitHub repo **Settings → Pages → Build and deployment → Source: `GitHub Actions`** (or `Deploy from a branch -> gh-pages`). Once enabled, the app stays live permanently at:
+  `https://priyanshuanubis.github.io/Applied-AI-VAIDH/`
+
+### Option B: Vercel (Permanent 24/7 Static Frontend — Preconfigured)
+- [`vercel.json`](vercel.json) is configured at the repo root (`cd frontend && npm ci`, `cd frontend && npm run build`, output `frontend/dist`). Import `priyanshuanubis/Applied-AI-VAIDH` in Vercel and click **Deploy** with zero extra settings.
+
+### Option C: Hugging Face Spaces (Permanent Free 16 GB RAM Full Python + ML Host)
+1. Authenticate once in your terminal:
+   ```bash
+   hf auth login
+   ```
+2. Create a new **Space** on Hugging Face and select **Docker** as the Space SDK (configured in [`Dockerfile`](Dockerfile) listening on port `7860` with healthcheck `/_stcore/health`). Note: verify assignment data-sharing restrictions before publishing any supplied `Data/` files to a public Space.
+3. Push this repository (including `artifacts/` or set Git LFS for `artifacts/models/*.safetensors` > 10 MB and `.npy` files) to the Space remote:
    ```bash
    git lfs install
    git lfs track "*.safetensors" "*.npy" "*.pdf"
    git push <hf-space-remote> main
    ```
-3. Wait for the Docker build to pass; your app will be live at `https://huggingface.co/spaces/<username>/<space-name>`.
+4. Wait for the Docker build to pass; your app will be live at `https://huggingface.co/spaces/<username>/<space-name>`.
 
-### Option B: Docker Container (Render / Railway / Cloud VM / Local Docker)
+### Option D: Docker Container (Render / Railway / Cloud VM / Local Docker)
 ```bash
 docker build -t vaidh-legal-ai .
 docker run -p 8501:7860 vaidh-legal-ai
 # Open http://localhost:8501
 ```
 
-### Option C: Instant Public URL from Localhost (`ngrok`)
+### Option E: Instant Public Tunnel from Localhost (`ngrok`)
 ```bash
-streamlit run app.py --server.headless true
-ngrok config add-authtoken <YOUR_NGROK_TOKEN>
-ngrok http 8501
+python src/api_server.py
+cd frontend && npm run dev -- --host 127.0.0.1 --port 5173
+ngrok http 5173
 ```
 
 **Resetting the Demo:**
@@ -123,7 +143,7 @@ ngrok http 8501
 
 ---
 
-## 4. Key Assumptions, Design Choices & Limitations
+## 5. Key Assumptions, Design Choices & Limitations
 
 1. **Passage Matching Rule (Tasks 2–3):** Passage-level Recall@5 and MRR@5 require the same `document_id`, same `text_sha256`, and >=25% character overlap of the reference passage span (each reference counted at most once). Document-level metrics deduplicate `document_id` before taking the top 5.
 2. **Metadata Filtering:** When a query specifies `court` or `decision_date_to`, records with `null` metadata (statutory extracts) are excluded. When `court` and `decision_date_to` are `null` (e.g., Q09), statutory extracts remain eligible.
