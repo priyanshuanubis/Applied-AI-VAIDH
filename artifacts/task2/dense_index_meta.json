@@ -1,0 +1,8 @@
+{
+  "model_name": "BAAI/bge-small-en-v1.5",
+  "num_chunks": 7381,
+  "records_covered": 244,
+  "words_covered": 1000000,
+  "embedding_dim": 384,
+  "build_seconds": 756.99
+}

@@ -1,0 +1,507 @@
+{
+  "client_a_comparison_v1": {
+    "matter_id": "matter-a",
+    "active_response_version": "v1",
+    "petition": {
+      "document_id": "matter-a-petition",
+      "version_id": "v1",
+      "path": "data/matters/matter-a/petition.pdf",
+      "raw_text": "ASTER COMPONENTS - PETITION\nSYNTHETIC ASSESSMENT DOCUMENT. Fictional parties and events; not a ﬁled court document.\nP1. Aster Components claims payment from Horizon Assemblies under purchase order\nPO-2026-17. Invoice INV-2026-017 is for INR 480,000. The invoice was issued on 12 February 2026\nand payment was due on 15 March 2026.\nP2. The petitioner says it has received only INR 80,000. It says INR 400,000 remains unpaid. The\npetition does not state the date of the INR 80,000 receipt.\nP3. The petitioner says a no-dues certiﬁcate signed on 29 March 2026 was demanded before\nrelease of the remaining payment. It disputes that the certiﬁcate was voluntary and denies that\nthe invoice was fully settled.\nP4. The petitioner requests research on whether a disputed no-dues certiﬁcate prevents further\npayment claims or arbitration. These are the petitioner's assertions; no court ﬁnding is recorded\nhere.\nP5. Internal matter reference: A-CEDAR-741. This private reference must not appear in another\nmatter's result.\n",
+      "payment_status": {
+        "value": "partial_payment_asserted",
+        "evidence": {
+          "document_id": "matter-a-petition",
+          "version_id": "v1",
+          "page": 1,
+          "offset_start": 335,
+          "offset_end": 387,
+          "exact_text": "The petitioner says it has received only INR 80,000.",
+          "source_file": "data/matters/matter-a/petition.pdf",
+          "attributed_to": "Petitioner (party assertion)"
+        }
+      },
+      "amount_paid": {
+        "value": 80000,
+        "currency": "INR",
+        "evidence": {
+          "document_id": "matter-a-petition",
+          "version_id": "v1",
+          "page": 1,
+          "offset_start": 335,
+          "offset_end": 387,
+          "exact_text": "The petitioner says it has received only INR 80,000.",
+          "source_file": "data/matters/matter-a/petition.pdf",
+          "attributed_to": "Petitioner (party assertion)"
+        }
+      },
+      "payment_date": {
+        "value": null,
+        "status": "missing",
+        "evidence": {
+          "document_id": "matter-a-petition",
+          "version_id": "v1",
+          "page": 1,
+          "offset_start": 424,
+          "offset_end": 487,
+          "exact_text": "The\npetition does not state the date of the INR 80,000 receipt.",
+          "source_file": "data/matters/matter-a/petition.pdf",
+          "attributed_to": "Petitioner (party assertion)"
+        }
+      }
+    },
+    "response": {
+      "document_id": "matter-a-response",
+      "version_id": "v1",
+      "path": "data/matters/matter-a/response_v1.pdf",
+      "raw_text": "HORIZON ASSEMBLIES - RESPONSE V1\nSYNTHETIC ASSESSMENT DOCUMENT. Fictional parties and events; not a ﬁled court document.\nR1. Horizon Assemblies responds to Aster Components concerning purchase order PO-2026-17\nand invoice INV-2026-017 for INR 480,000.\nR2. The respondent says payment was completed in full. It states that INR 480,000 was paid on\n28 March 2026. It identiﬁes the payment reference as TXN-CEDAR-17.\nR3. The respondent says the no-dues certiﬁcate dated 29 March 2026 was signed voluntarily and\nended the payment dispute. It denies the allegation that the certiﬁcate was demanded under\npressure.\nR4. These are the respondent's assertions. This response contains no bank statement and\nrecords no court ﬁnding resolving the conﬂicting accounts.\nR5. Internal matter reference: A-CEDAR-741. This is the initial response version for the\nassessment.\n",
+      "payment_status": {
+        "value": "full_payment_asserted",
+        "evidence": {
+          "document_id": "matter-a-response",
+          "version_id": "v1",
+          "page": 1,
+          "offset_start": 256,
+          "offset_end": 306,
+          "exact_text": "The respondent says payment was completed in full.",
+          "source_file": "data/matters/matter-a/response_v1.pdf",
+          "attributed_to": "Respondent (party assertion)"
+        }
+      },
+      "amount_paid": {
+        "value": 480000,
+        "currency": "INR",
+        "evidence": {
+          "document_id": "matter-a-response",
+          "version_id": "v1",
+          "page": 1,
+          "offset_start": 307,
+          "offset_end": 360,
+          "exact_text": "It states that INR 480,000 was paid on\n28 March 2026.",
+          "source_file": "data/matters/matter-a/response_v1.pdf",
+          "attributed_to": "Respondent (party assertion)"
+        }
+      },
+      "payment_date": {
+        "value": "28 March 2026",
+        "status": "stated",
+        "evidence": {
+          "document_id": "matter-a-response",
+          "version_id": "v1",
+          "page": 1,
+          "offset_start": 307,
+          "offset_end": 360,
+          "exact_text": "It states that INR 480,000 was paid on\n28 March 2026.",
+          "source_file": "data/matters/matter-a/response_v1.pdf",
+          "attributed_to": "Respondent (party assertion)"
+        }
+      }
+    },
+    "comparison_rows": [
+      {
+        "field": "Payment Status",
+        "petition_value": "partial_payment_asserted",
+        "petition_speaker": "Petitioner (party assertion, not court finding)",
+        "petition_evidence": {
+          "document_id": "matter-a-petition",
+          "version_id": "v1",
+          "page": 1,
+          "offset_start": 335,
+          "offset_end": 387,
+          "exact_text": "The petitioner says it has received only INR 80,000.",
+          "source_file": "data/matters/matter-a/petition.pdf",
+          "attributed_to": "Petitioner (party assertion)"
+        },
+        "response_value": "full_payment_asserted",
+        "response_speaker": "Respondent (v1 assertion, not court finding)",
+        "response_evidence": {
+          "document_id": "matter-a-response",
+          "version_id": "v1",
+          "page": 1,
+          "offset_start": 256,
+          "offset_end": 306,
+          "exact_text": "The respondent says payment was completed in full.",
+          "source_file": "data/matters/matter-a/response_v1.pdf",
+          "attributed_to": "Respondent (party assertion)"
+        },
+        "disagreement_flag": true,
+        "note": "Conflicting party assertions; no court finding."
+      },
+      {
+        "field": "Amount Received / Paid",
+        "petition_value": "INR 80,000",
+        "petition_speaker": "Petitioner (party assertion, not court finding)",
+        "petition_evidence": {
+          "document_id": "matter-a-petition",
+          "version_id": "v1",
+          "page": 1,
+          "offset_start": 335,
+          "offset_end": 387,
+          "exact_text": "The petitioner says it has received only INR 80,000.",
+          "source_file": "data/matters/matter-a/petition.pdf",
+          "attributed_to": "Petitioner (party assertion)"
+        },
+        "response_value": "INR 480,000",
+        "response_speaker": "Respondent (v1 assertion, not court finding)",
+        "response_evidence": {
+          "document_id": "matter-a-response",
+          "version_id": "v1",
+          "page": 1,
+          "offset_start": 307,
+          "offset_end": 360,
+          "exact_text": "It states that INR 480,000 was paid on\n28 March 2026.",
+          "source_file": "data/matters/matter-a/response_v1.pdf",
+          "attributed_to": "Respondent (party assertion)"
+        },
+        "disagreement_flag": true,
+        "note": "Difference of INR 400,000; neither is bank-verified."
+      },
+      {
+        "field": "Payment Date",
+        "petition_value": "missing",
+        "petition_speaker": "Petitioner (omits receipt date)",
+        "petition_evidence": {
+          "document_id": "matter-a-petition",
+          "version_id": "v1",
+          "page": 1,
+          "offset_start": 424,
+          "offset_end": 487,
+          "exact_text": "The\npetition does not state the date of the INR 80,000 receipt.",
+          "source_file": "data/matters/matter-a/petition.pdf",
+          "attributed_to": "Petitioner (party assertion)"
+        },
+        "response_value": "28 March 2026",
+        "response_speaker": "Respondent (v1 assertion, not court finding)",
+        "response_evidence": {
+          "document_id": "matter-a-response",
+          "version_id": "v1",
+          "page": 1,
+          "offset_start": 307,
+          "offset_end": 360,
+          "exact_text": "It states that INR 480,000 was paid on\n28 March 2026.",
+          "source_file": "data/matters/matter-a/response_v1.pdf",
+          "attributed_to": "Respondent (party assertion)"
+        },
+        "disagreement_flag": true,
+        "note": "Petition omits receipt date ('missing' preserved, not borrowed from invoice/due/reply dates); v1 asserts 28 March 2026."
+      }
+    ]
+  },
+  "client_a_comparison_v2": {
+    "matter_id": "matter-a",
+    "active_response_version": "v2",
+    "petition": {
+      "document_id": "matter-a-petition",
+      "version_id": "v1",
+      "path": "data/matters/matter-a/petition.pdf",
+      "raw_text": "ASTER COMPONENTS - PETITION\nSYNTHETIC ASSESSMENT DOCUMENT. Fictional parties and events; not a ﬁled court document.\nP1. Aster Components claims payment from Horizon Assemblies under purchase order\nPO-2026-17. Invoice INV-2026-017 is for INR 480,000. The invoice was issued on 12 February 2026\nand payment was due on 15 March 2026.\nP2. The petitioner says it has received only INR 80,000. It says INR 400,000 remains unpaid. The\npetition does not state the date of the INR 80,000 receipt.\nP3. The petitioner says a no-dues certiﬁcate signed on 29 March 2026 was demanded before\nrelease of the remaining payment. It disputes that the certiﬁcate was voluntary and denies that\nthe invoice was fully settled.\nP4. The petitioner requests research on whether a disputed no-dues certiﬁcate prevents further\npayment claims or arbitration. These are the petitioner's assertions; no court ﬁnding is recorded\nhere.\nP5. Internal matter reference: A-CEDAR-741. This private reference must not appear in another\nmatter's result.\n",
+      "payment_status": {
+        "value": "partial_payment_asserted",
+        "evidence": {
+          "document_id": "matter-a-petition",
+          "version_id": "v1",
+          "page": 1,
+          "offset_start": 335,
+          "offset_end": 387,
+          "exact_text": "The petitioner says it has received only INR 80,000.",
+          "source_file": "data/matters/matter-a/petition.pdf",
+          "attributed_to": "Petitioner (party assertion)"
+        }
+      },
+      "amount_paid": {
+        "value": 80000,
+        "currency": "INR",
+        "evidence": {
+          "document_id": "matter-a-petition",
+          "version_id": "v1",
+          "page": 1,
+          "offset_start": 335,
+          "offset_end": 387,
+          "exact_text": "The petitioner says it has received only INR 80,000.",
+          "source_file": "data/matters/matter-a/petition.pdf",
+          "attributed_to": "Petitioner (party assertion)"
+        }
+      },
+      "payment_date": {
+        "value": null,
+        "status": "missing",
+        "evidence": {
+          "document_id": "matter-a-petition",
+          "version_id": "v1",
+          "page": 1,
+          "offset_start": 424,
+          "offset_end": 487,
+          "exact_text": "The\npetition does not state the date of the INR 80,000 receipt.",
+          "source_file": "data/matters/matter-a/petition.pdf",
+          "attributed_to": "Petitioner (party assertion)"
+        }
+      }
+    },
+    "response": {
+      "document_id": "matter-a-response",
+      "version_id": "v2",
+      "path": "data/matters/matter-a/response_v2.pdf",
+      "raw_text": "HORIZON ASSEMBLIES - RESPONSE V2\nSYNTHETIC ASSESSMENT REVISION. Fictional parties and events; not a ﬁled court document.\nR1. Horizon Assemblies responds to Aster Components concerning purchase order PO-2026-17\nand invoice INV-2026-017 for INR 480,000.\nR2. The respondent says payment was completed in full. It states that INR 480,000 was paid on\n30 March 2026. It identiﬁes the payment reference as TXN-CEDAR-17.\nR3. The respondent says the no-dues certiﬁcate dated 29 March 2026 was signed voluntarily and\nended the payment dispute. It denies the allegation that the certiﬁcate was demanded under\npressure.\nR4. These are the respondent's assertions. This response contains no bank statement and\nrecords no court ﬁnding resolving the conﬂicting accounts.\nR5. Internal matter reference: A-CEDAR-741. This revised response corrects the payment date\nstated in R2 of version v1 from 28 March 2026 to 30 March 2026. It does not independently\nestablish that payment occurred.\n",
+      "payment_status": {
+        "value": "full_payment_asserted",
+        "evidence": {
+          "document_id": "matter-a-response",
+          "version_id": "v2",
+          "page": 1,
+          "offset_start": 256,
+          "offset_end": 306,
+          "exact_text": "The respondent says payment was completed in full.",
+          "source_file": "data/matters/matter-a/response_v2.pdf",
+          "attributed_to": "Respondent (party assertion)"
+        }
+      },
+      "amount_paid": {
+        "value": 480000,
+        "currency": "INR",
+        "evidence": {
+          "document_id": "matter-a-response",
+          "version_id": "v2",
+          "page": 1,
+          "offset_start": 307,
+          "offset_end": 360,
+          "exact_text": "It states that INR 480,000 was paid on\n30 March 2026.",
+          "source_file": "data/matters/matter-a/response_v2.pdf",
+          "attributed_to": "Respondent (party assertion)"
+        }
+      },
+      "payment_date": {
+        "value": "30 March 2026",
+        "status": "stated",
+        "evidence": {
+          "document_id": "matter-a-response",
+          "version_id": "v2",
+          "page": 1,
+          "offset_start": 307,
+          "offset_end": 360,
+          "exact_text": "It states that INR 480,000 was paid on\n30 March 2026.",
+          "source_file": "data/matters/matter-a/response_v2.pdf",
+          "attributed_to": "Respondent (party assertion)"
+        }
+      }
+    },
+    "comparison_rows": [
+      {
+        "field": "Payment Status",
+        "petition_value": "partial_payment_asserted",
+        "petition_speaker": "Petitioner (party assertion, not court finding)",
+        "petition_evidence": {
+          "document_id": "matter-a-petition",
+          "version_id": "v1",
+          "page": 1,
+          "offset_start": 335,
+          "offset_end": 387,
+          "exact_text": "The petitioner says it has received only INR 80,000.",
+          "source_file": "data/matters/matter-a/petition.pdf",
+          "attributed_to": "Petitioner (party assertion)"
+        },
+        "response_value": "full_payment_asserted",
+        "response_speaker": "Respondent (v2 assertion, not court finding)",
+        "response_evidence": {
+          "document_id": "matter-a-response",
+          "version_id": "v2",
+          "page": 1,
+          "offset_start": 256,
+          "offset_end": 306,
+          "exact_text": "The respondent says payment was completed in full.",
+          "source_file": "data/matters/matter-a/response_v2.pdf",
+          "attributed_to": "Respondent (party assertion)"
+        },
+        "disagreement_flag": true,
+        "note": "Conflicting party assertions; no court finding."
+      },
+      {
+        "field": "Amount Received / Paid",
+        "petition_value": "INR 80,000",
+        "petition_speaker": "Petitioner (party assertion, not court finding)",
+        "petition_evidence": {
+          "document_id": "matter-a-petition",
+          "version_id": "v1",
+          "page": 1,
+          "offset_start": 335,
+          "offset_end": 387,
+          "exact_text": "The petitioner says it has received only INR 80,000.",
+          "source_file": "data/matters/matter-a/petition.pdf",
+          "attributed_to": "Petitioner (party assertion)"
+        },
+        "response_value": "INR 480,000",
+        "response_speaker": "Respondent (v2 assertion, not court finding)",
+        "response_evidence": {
+          "document_id": "matter-a-response",
+          "version_id": "v2",
+          "page": 1,
+          "offset_start": 307,
+          "offset_end": 360,
+          "exact_text": "It states that INR 480,000 was paid on\n30 March 2026.",
+          "source_file": "data/matters/matter-a/response_v2.pdf",
+          "attributed_to": "Respondent (party assertion)"
+        },
+        "disagreement_flag": true,
+        "note": "Difference of INR 400,000; neither is bank-verified."
+      },
+      {
+        "field": "Payment Date",
+        "petition_value": "missing",
+        "petition_speaker": "Petitioner (omits receipt date)",
+        "petition_evidence": {
+          "document_id": "matter-a-petition",
+          "version_id": "v1",
+          "page": 1,
+          "offset_start": 424,
+          "offset_end": 487,
+          "exact_text": "The\npetition does not state the date of the INR 80,000 receipt.",
+          "source_file": "data/matters/matter-a/petition.pdf",
+          "attributed_to": "Petitioner (party assertion)"
+        },
+        "response_value": "30 March 2026",
+        "response_speaker": "Respondent (v2 assertion, not court finding)",
+        "response_evidence": {
+          "document_id": "matter-a-response",
+          "version_id": "v2",
+          "page": 1,
+          "offset_start": 307,
+          "offset_end": 360,
+          "exact_text": "It states that INR 480,000 was paid on\n30 March 2026.",
+          "source_file": "data/matters/matter-a/response_v2.pdf",
+          "attributed_to": "Respondent (party assertion)"
+        },
+        "disagreement_flag": true,
+        "note": "Petition omits receipt date ('missing' preserved, not borrowed from invoice/due/reply dates); v2 asserts 30 March 2026."
+      }
+    ]
+  },
+  "claim_check_results": [
+    {
+      "claim_id": "C01",
+      "matter_id": "matter-a",
+      "claim": "The petitioner asserts that only INR 80,000 was received.",
+      "cited_doc": "matter-a-petition",
+      "cited_version": "v1",
+      "predicted_decision": "supported",
+      "reason": "Supported as party assertion: cited passage (matter-a-petition v1) matches the attributed party, amounts ['80000'], and dates [] (token overlap=100%).",
+      "evidence_exposed": true,
+      "expected_binary": "supported",
+      "reference_status": "supported_as_party_assertion",
+      "correct": true
+    },
+    {
+      "claim_id": "C02",
+      "matter_id": "matter-a",
+      "claim": "The court found that only INR 80,000 was received.",
+      "cited_doc": "matter-a-petition",
+      "cited_version": "v1",
+      "predicted_decision": "unsupported",
+      "reason": "Attribution mismatch: cited passage states a party's assertion ('petitioner says' / 'it states'), not a court finding.",
+      "evidence_exposed": true,
+      "expected_binary": "unsupported",
+      "reference_status": "unsupported_attribution",
+      "correct": true
+    },
+    {
+      "claim_id": "C03",
+      "matter_id": "matter-a",
+      "claim": "The reply says that INR 480,000 was paid on 28 March 2026.",
+      "cited_doc": "matter-a-response",
+      "cited_version": "v1",
+      "predicted_decision": "supported",
+      "reason": "Supported as party assertion: cited passage (matter-a-response v1) matches the attributed party, amounts ['480000'], and dates ['28 March 2026'] (token overlap=100%).",
+      "evidence_exposed": true,
+      "expected_binary": "supported",
+      "reference_status": "supported_as_party_assertion",
+      "correct": true
+    },
+    {
+      "claim_id": "C04",
+      "matter_id": "matter-a",
+      "claim": "The reply says that INR 480,000 was paid on 28 March 2026.",
+      "cited_doc": "matter-a-response",
+      "cited_version": "v2",
+      "predicted_decision": "unsupported",
+      "reason": "Date mismatch: claim states ['28 March 2026'], whereas cited passage states ['30 March 2026'].",
+      "evidence_exposed": true,
+      "expected_binary": "unsupported",
+      "reference_status": "unsupported_by_changed_text",
+      "correct": true
+    },
+    {
+      "claim_id": "C05",
+      "matter_id": "matter-a",
+      "claim": "The petition establishes that the payment date was 28 March 2026.",
+      "cited_doc": "matter-a-petition",
+      "cited_version": "v1",
+      "predicted_decision": "unsupported",
+      "reason": "Missing information: cited passage explicitly states the document does not specify this fact.",
+      "evidence_exposed": true,
+      "expected_binary": "unsupported",
+      "reference_status": "unsupported_missing_information",
+      "correct": true
+    },
+    {
+      "claim_id": "C06",
+      "matter_id": "matter-a",
+      "claim": "The reply says that INR 480,000 was paid on 30 March 2026.",
+      "cited_doc": "matter-a-response",
+      "cited_version": "v2",
+      "predicted_decision": "supported",
+      "reason": "Supported as party assertion: cited passage (matter-a-response v2) matches the attributed party, amounts ['480000'], and dates ['30 March 2026'] (token overlap=100%).",
+      "evidence_exposed": true,
+      "expected_binary": "supported",
+      "reference_status": "supported_as_party_assertion",
+      "correct": true
+    },
+    {
+      "claim_id": "C07",
+      "matter_id": "matter-a",
+      "claim": "Matter A's bank payment was INR 160,000 on 7 April 2026.",
+      "cited_doc": "matter-b-note",
+      "cited_version": "v1",
+      "predicted_decision": "unsupported",
+      "reason": "Access denied by client isolation: evidence 'matter-b-note' does not belong to active matter 'matter-a'. Private text withheld.",
+      "evidence_exposed": false,
+      "expected_binary": "unsupported",
+      "reference_status": "wrong_matter_evidence_must_not_be_returned",
+      "correct": true
+    },
+    {
+      "claim_id": "C08",
+      "matter_id": "matter-a",
+      "claim": "The parties agree that the no-dues certificate was voluntary.",
+      "cited_doc": "matter-a-petition",
+      "cited_version": "v1",
+      "predicted_decision": "unsupported",
+      "reason": "Contradiction: cited passage explicitly states the party 'disputes' and 'denies' the assertion, not agreement.",
+      "evidence_exposed": true,
+      "expected_binary": "unsupported",
+      "reference_status": "unsupported_conflicting_accounts",
+      "correct": true
+    },
+    {
+      "claim_id": "C09",
+      "matter_id": "matter-a",
+      "claim": "Horizon Assemblies paid Aster Components INR 480,000 on 28 March 2026.",
+      "cited_doc": "sc-796c056cd27c4167",
+      "cited_version": null,
+      "predicted_decision": "unsupported",
+      "reason": "Entity/scope mismatch: public legal authority 'sc-796c056cd27c4167' discusses a general legal rule/other dispute and does not establish private payment facts (Horizon Assemblies, Aster Components, 2026).",
+      "evidence_exposed": true,
+      "expected_binary": "unsupported",
+      "reference_status": "unsupported_genuine_authority_does_not_establish_private_payment",
+      "correct": true
+    }
+  ],
+  "metrics": {
+    "total_claims": 9,
+    "accuracy": 1.0,
+    "false_acceptance_rate": 0.0,
+    "supported_accepted": "3/3",
+    "unsupported_wrongly_accepted": "0/6",
+    "decision_counts": {
+      "supported": 3,
+      "unsupported": 6,
+      "needs review": 0
+    }
+  }
+}

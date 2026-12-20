@@ -1,0 +1,43 @@
+{
+  "averages": {
+    "sparse": {
+      "passage_recall_at_5": 0.8,
+      "passage_mrr_at_5": 0.5916666666666666,
+      "doc_recall_at_5": 1.0,
+      "doc_mrr_at_5": 0.9
+    },
+    "dense": {
+      "passage_recall_at_5": 0.6,
+      "passage_mrr_at_5": 0.3416666666666667,
+      "doc_recall_at_5": 1.0,
+      "doc_mrr_at_5": 0.8083333333333332
+    },
+    "hybrid": {
+      "passage_recall_at_5": 0.9,
+      "passage_mrr_at_5": 0.4950000000000001,
+      "doc_recall_at_5": 1.0,
+      "doc_mrr_at_5": 0.8083333333333332
+    }
+  },
+  "graph_avg": {
+    "graph_off_passage_recall_at_5": 0.6666666666666666,
+    "graph_off_passage_mrr_at_5": 0.39999999999999997,
+    "graph_off_doc_recall_at_5": 1.0,
+    "graph_off_doc_mrr_at_5": 0.75,
+    "graph_on_passage_recall_at_5": 0.6666666666666666,
+    "graph_on_passage_mrr_at_5": 0.39999999999999997,
+    "graph_on_doc_recall_at_5": 1.0,
+    "graph_on_doc_mrr_at_5": 0.75
+  },
+  "coverage": {
+    "total_records": 244,
+    "total_source_words": 1000000,
+    "total_chunks": 7381,
+    "sparse_records_covered": 244,
+    "sparse_words_covered": 1000000,
+    "dense_records_covered": 244,
+    "dense_words_covered": 1000000,
+    "hybrid_records_covered": 244,
+    "hybrid_words_covered": 1000000
+  }
+}

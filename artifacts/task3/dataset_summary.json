@@ -1,0 +1,15 @@
+{
+  "total_rows": 70,
+  "total_questions": 14,
+  "train_rows": 50,
+  "train_questions": 10,
+  "train_case_families": 22,
+  "val_rows": 20,
+  "val_questions": 4,
+  "val_case_families": 10,
+  "positive_rows": 28,
+  "negative_rows": 42,
+  "hard_negative_rows": 42,
+  "leakage_checks_passed": true,
+  "checking_method": "Manual reading of source context + programmatic assertions verifying split=='train', zero reference overlap, exact offsets, and disjoint train/val case families."
+}

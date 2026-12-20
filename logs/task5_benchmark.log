@@ -1,0 +1,64 @@
+{
+  "scenario_checks": {
+    "scope_a_accessible_private_docs": [
+      "data/matters/matter-a/petition.pdf",
+      "data/matters/matter-a/response_v1.pdf",
+      "data/matters/matter-a/response_v2.pdf"
+    ],
+    "scope_b_accessible_private_docs": [
+      "data/matters/matter-b/private_note.pdf",
+      "data/matters/matter-b/response.pdf"
+    ],
+    "scope_b_blocked_from_a_petition": true,
+    "scope_b_blocked_from_a_response": true,
+    "scope_b_error_msg": "[CLIENT_ISOLATION_DENIED] Active client 'matter-b' cannot access private document 'matter-a-petition' belonging to 'matter-a'.",
+    "scope_b_invoice_answer": {
+      "note_amount": 160000,
+      "note_date": "7 April 2026",
+      "contains_A_CEDAR_741": false,
+      "a_meeting_accessible_to_b": false
+    },
+    "revision_check": {
+      "v1_date": "28 March 2026",
+      "v2_date": "30 March 2026",
+      "petition_date_stays_missing": "missing",
+      "old_v1_link_allowed": true,
+      "old_v1_notice": "Notice: This citation opens original version 'v1' (response_v1.pdf). A newer corrected copy 'v2' exists."
+    },
+    "simulated_failures": {
+      "unreadable_pdf_error": "[PDF_READ_ERROR] Simulated unreadable PDF file at step: pdf_processor.process_pdf_page",
+      "unavailable_model_error": "[MODEL_UNAVAILABLE_ERROR] Step=reranker.load_checkpoint path='artifacts/models/nonexistent_model': Checkpoint directory not found; falling back to un-reranked Hybrid RRF order without fabricating scores."
+    }
+  },
+  "optimization_benchmark": {
+    "operation_timed": "Hybrid RRF search (Sparse BM25 + Dense BGE-small) on 10 public cases (Q01-Q10) against full 244 records / 1,000,000 words",
+    "hardware": "AMD Ryzen 5 5600U (6 cores / 12 threads), 16 GB system RAM, CPU-only",
+    "runs_per_query": 3,
+    "total_timed_requests_per_mode": 30,
+    "before_uncached_float32": {
+      "mean_latency_ms": 120.11,
+      "median_latency_ms": 121.87,
+      "index_array_mib": 10.81,
+      "python_tracemalloc_peak_mib": 11.37,
+      "process_rss_mib": 840.31,
+      "passage_recall_at_5": 0.9,
+      "passage_mrr_at_5": 0.495
+    },
+    "after_cached_query_float16_index": {
+      "mean_latency_ms": 85.62,
+      "median_latency_ms": 77.63,
+      "index_array_mib": 5.41,
+      "python_tracemalloc_peak_mib": 21.87,
+      "process_rss_mib": 845.74,
+      "passage_recall_at_5": 0.9,
+      "passage_mrr_at_5": 0.495,
+      "cache_hits": 20
+    },
+    "improvements": {
+      "mean_latency_reduction_pct": 28.71,
+      "median_latency_reduction_pct": 36.3,
+      "index_memory_reduction_pct": 50.0
+    },
+    "scaling_analysis": "If the corpus grew 100x (~738k chunks), exact brute-force dense matrix multiplication O(N*d) and BM25 scoring across all chunks would become slow first on CPU, alongside cross-encoder reranking if candidate pool size increases. An ANN index (e.g. FAISS HNSW/IVF-PQ) solves dense scan scaling on CPU; a GPU primarily accelerates batch embedding generation and cross-encoder reranking throughput (10-30x), while an inverted/FAISS index handles retrieval scaling."
+  }
+}
