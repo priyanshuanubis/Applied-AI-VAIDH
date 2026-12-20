@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   MatterId,
   ReplyVersion,
@@ -6,25 +6,18 @@ import {
   SimulationFlags,
   TabKey,
 } from './types/vaidh';
-import { getLibraryStats } from './api/vaidhClient';
-import { Sidebar } from './components/Sidebar';
+import { detectBackendMode, getLibraryStats } from './api/vaidhClient';
+import { Rail } from './components/Rail';
 import { TopBar } from './components/TopBar';
+import { Drawer } from './components/Drawer';
 import { DocumentsTab } from './components/DocumentsTab';
 import { SearchTab } from './components/SearchTab';
 import { RerankerTab } from './components/RerankerTab';
 import { MatterTab } from './components/MatterTab';
 import { SystemTab } from './components/SystemTab';
 
-const TABS: Array<{ key: TabKey; label: string }> = [
-  { key: 'documents', label: 'Documents & OCR' },
-  { key: 'search', label: 'Legal Search' },
-  { key: 'reranker', label: 'Reranker & Ablation' },
-  { key: 'matter', label: 'Matter & Minutes' },
-  { key: 'system', label: 'System & Benchmarks' },
-];
-
 export default function App() {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [theme, setTheme] = useState<'dark' | 'paper'>('dark');
   const [matterId, setMatterId] = useState<MatterId>('matter-a');
   const [replyVersion, setReplyVersion] = useState<ReplyVersion>('v1');
   const [simulation, setSimulation] = useState<SimulationFlags>({
@@ -33,8 +26,18 @@ export default function App() {
   });
   const [activeTab, setActiveTab] = useState<TabKey>('documents');
   const [persistedSearch, setPersistedSearch] = useState<SearchResponse | null>(null);
+  const [auditOpen, setAuditOpen] = useState(false);
+  const [backendMode, setBackendMode] = useState<'local-adapter' | 'fastapi'>('local-adapter');
 
   const libraryStats = useMemo(() => getLibraryStats(), []);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+
+  useEffect(() => {
+    void detectBackendMode().then(setBackendMode);
+  }, []);
 
   const handleChangeMatter = (nextMatter: MatterId) => {
     if (nextMatter !== matterId) {
@@ -43,7 +46,7 @@ export default function App() {
     }
   };
 
-  const handleResetWorkspace = () => {
+  const handleReset = () => {
     setMatterId('matter-a');
     setReplyVersion('v1');
     setSimulation({ unreadablePdf: false, unavailableModel: false });
@@ -52,52 +55,28 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#FFFFFF] text-[#111827]">
-      <Sidebar
-        collapsed={sidebarCollapsed}
-        onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
-        matterId={matterId}
-        onChangeMatter={handleChangeMatter}
-        replyVersion={replyVersion}
-        onChangeReplyVersion={setReplyVersion}
+    <div className="flex min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+      <Rail
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'paper' : 'dark'))}
         simulation={simulation}
         onChangeSimulation={setSimulation}
-        libraryStats={libraryStats}
+        onReset={handleReset}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar
           matterId={matterId}
+          onChangeMatter={handleChangeMatter}
           replyVersion={replyVersion}
+          onChangeReplyVersion={setReplyVersion}
           simulation={simulation}
-          onResetWorkspace={handleResetWorkspace}
+          onOpenAudit={() => setAuditOpen(true)}
         />
 
-        {/* Minimal Underlined Tab Strip */}
-        <nav className="border-b border-[#ECEEF2] bg-[#FFFFFF] px-8">
-          <div className="flex gap-8 overflow-x-auto">
-            {TABS.map((t) => {
-              const active = activeTab === t.key;
-              return (
-                <button
-                  key={t.key}
-                  type="button"
-                  onClick={() => setActiveTab(t.key)}
-                  className={`shrink-0 border-b-2 py-3 text-[13.5px] transition focus:outline-none ${
-                    active
-                      ? 'border-[#1D4ED8] font-medium text-[#111827]'
-                      : 'border-transparent text-[#6B7280] hover:text-[#111827]'
-                  }`}
-                >
-                  {t.label}
-                </button>
-              );
-            })}
-          </div>
-        </nav>
-
-        {/* Spacious Editorial Canvas */}
-        <main className="mx-auto w-full max-w-6xl flex-1 px-8 py-8">
+        <main className="flex-1 overflow-y-auto px-6 py-7 lg:px-10">
           {activeTab === 'documents' && (
             <DocumentsTab
               matterId={matterId}
@@ -125,6 +104,79 @@ export default function App() {
           {activeTab === 'system' && <SystemTab simulation={simulation} />}
         </main>
       </div>
+
+      {/* Global Audit Drawer */}
+      <Drawer
+        open={auditOpen}
+        onClose={() => setAuditOpen(false)}
+        title="Workspace Audit & Controls"
+        subtitle={
+          matterId === 'matter-a'
+            ? `Client A · Aster Components (${replyVersion})`
+            : 'Client B · Malabar Trading (Isolated)'
+        }
+      >
+        <div className="space-y-6 text-xs">
+          <div className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
+            <div className="font-semibold text-[var(--ink)]">Library &amp; Adapter State</div>
+            <div className="tabular font-mono text-[11px] text-[var(--muted)]">
+              Corpus: {libraryStats.docs} records · {libraryStats.words.toLocaleString()} words ·{' '}
+              {libraryStats.chunks.toLocaleString()} chunks
+            </div>
+            <div className="font-mono text-[11px] text-[var(--muted)]">
+              Backend Adapter: {backendMode === 'fastapi' ? 'Python API (:8000)' : 'Bundled Artifacts'}
+            </div>
+          </div>
+
+          <div className="space-y-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
+            <div className="font-semibold text-[var(--ink)]">Fault Simulation</div>
+            <label className="flex cursor-pointer items-center gap-2 text-[var(--ink-body)]">
+              <input
+                type="checkbox"
+                checked={simulation.unreadablePdf}
+                onChange={(e) =>
+                  setSimulation({ ...simulation, unreadablePdf: e.target.checked })
+                }
+                className="rounded accent-indigo-500"
+              />
+              <span>Simulate unreadable PDF (`PDF_READ_ERROR`)</span>
+            </label>
+            <label className="flex cursor-pointer items-center gap-2 text-[var(--ink-body)]">
+              <input
+                type="checkbox"
+                checked={simulation.unavailableModel}
+                onChange={(e) =>
+                  setSimulation({ ...simulation, unavailableModel: e.target.checked })
+                }
+                className="rounded accent-indigo-500"
+              />
+              <span>Simulate unavailable model (`MODEL_UNAVAILABLE_ERROR`)</span>
+            </label>
+          </div>
+
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setTheme((t) => (t === 'dark' ? 'paper' : 'dark'));
+              }}
+              className="rounded-lg border border-[var(--border)] bg-[var(--panel-alt)] px-3.5 py-2 font-medium text-[var(--ink)]"
+            >
+              Theme: {theme === 'dark' ? 'Dark Studio' : 'Warm Paper'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                handleReset();
+                setAuditOpen(false);
+              }}
+              className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+            >
+              Reset All State
+            </button>
+          </div>
+        </div>
+      </Drawer>
     </div>
   );
 }

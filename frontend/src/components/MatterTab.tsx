@@ -59,8 +59,8 @@ export const MatterTab: React.FC<MatterTabProps> = ({
 
   if (ws.error) {
     return (
-      <div className="rounded-lg border border-rose-200 bg-rose-50/50 p-5 text-xs text-rose-900">
-        <strong>[{ws.error.code}]</strong> {ws.error.message}
+      <div className="mx-auto max-w-4xl rounded-xl border border-rose-500/30 bg-rose-500/10 p-5 text-xs text-rose-200">
+        <span className="font-mono font-semibold">[{ws.error.code}]</span> {ws.error.message}
       </div>
     );
   }
@@ -70,67 +70,77 @@ export const MatterTab: React.FC<MatterTabProps> = ({
   const activeCf = replyVersion === 'v1' ? c03 : c04;
 
   return (
-    <div className="space-y-10">
-      {/* Clean Payment Comparison Table */}
+    <div className="mx-auto max-w-6xl space-y-10">
+      {/* Side-by-Side Petition vs. Reply Ledger */}
       {matterId === 'matter-a' ? (
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <h2 className="text-sm font-semibold text-[#111827]">Petition vs. Reply</h2>
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+            <h2 className="text-sm font-semibold text-[var(--ink)]">
+              Petition vs. Reply Payment Ledger
+            </h2>
 
             <div className="flex items-center gap-5 text-xs">
-              <div className="inline-flex rounded-md border border-[#ECEEF2] bg-[#F7F8FA] p-0.5">
+              <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--bg)] p-0.5">
                 {(['v1', 'v2'] as const).map((v) => (
                   <button
                     key={v}
                     type="button"
                     onClick={() => onChangeReplyVersion(v)}
-                    className={`rounded px-2.5 py-1 font-medium transition ${
-                      replyVersion === v ? 'bg-[#FFFFFF] text-[#111827]' : 'text-[#6B7280]'
+                    className={`rounded-md px-2.5 py-1 font-medium transition ${
+                      replyVersion === v
+                        ? 'bg-[var(--panel-alt)] text-[var(--ink)]'
+                        : 'text-[var(--muted)] hover:text-[var(--ink)]'
                     }`}
                   >
-                    {v}
+                    {v === 'v1' ? 'C03 · v1' : 'C04 · v2'}
                   </button>
                 ))}
               </div>
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
-                className="font-medium text-[#1D4ED8] hover:underline"
+                className="font-medium text-indigo-400 hover:underline"
               >
-                Claims &amp; Model Diffs
+                C01–C09 &amp; Model Diffs
               </button>
             </div>
           </div>
 
-          <div className="overflow-x-auto border-y border-[#ECEEF2]">
+          <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
-              <thead className="border-b border-[#ECEEF2] text-xs text-[#6B7280]">
+              <thead className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
                 <tr>
                   <th className="py-2.5 pr-4 font-medium">Field</th>
                   <th className="py-2.5 px-4 font-medium">Petition</th>
                   <th className="py-2.5 px-4 font-medium">Reply ({replyVersion})</th>
                   <th className="py-2.5 px-4 font-medium">Status</th>
-                  <th className="py-2.5 pl-4 font-medium">Note</th>
+                  <th className="py-2.5 pl-4 font-medium">Attribution Note</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#ECEEF2]">
+              <tbody className="divide-y divide-[var(--border)]">
                 {ws.comparisonRows.map((row) => (
                   <tr key={row.field}>
-                    <td className="py-3 pr-4 font-medium text-[#111827]">{row.field}</td>
-                    <td className="tabular py-3 px-4">
+                    <td className="py-3 pr-4 font-medium text-[var(--ink)]">{row.field}</td>
+                    <td className="tabular py-3 px-4 font-mono">
                       {row.petition_value === 'missing' ? (
-                        <span className="italic text-[#9CA3AF]">missing</span>
+                        <span className="italic text-[var(--muted)] opacity-75">missing</span>
                       ) : (
-                        <span className="text-[#111827]">{row.petition_value}</span>
+                        <span className="text-[var(--ink)]">{row.petition_value}</span>
                       )}
                     </td>
-                    <td className="tabular py-3 px-4 text-[#111827]">{row.response_value}</td>
+                    <td className="tabular py-3 px-4 font-mono text-[var(--ink)]">
+                      {row.response_value}
+                    </td>
                     <td className="py-3 px-4 text-xs">
-                      <span className={row.disagreement_flag ? 'text-amber-700' : 'text-emerald-700'}>
+                      <span
+                        className={
+                          row.disagreement_flag ? 'font-medium text-amber-400' : 'text-emerald-400'
+                        }
+                      >
                         {row.disagreement_flag ? 'Conflict' : 'Aligned'}
                       </span>
                     </td>
-                    <td className="py-3 pl-4 text-xs text-[#6B7280]">{row.note}</td>
+                    <td className="py-3 pl-4 text-xs text-[var(--muted)]">{row.note}</td>
                   </tr>
                 ))}
               </tbody>
@@ -138,11 +148,11 @@ export const MatterTab: React.FC<MatterTabProps> = ({
           </div>
 
           {activeCf && (
-            <div className="text-xs text-[#6B7280]">
+            <div className="mt-4 border-t border-[var(--border)] pt-3 text-xs text-[var(--muted)]">
               Counterfactual {activeCf.claim_id} ({replyVersion}): “{activeCf.claim}” →{' '}
               <span
-                className={`font-medium ${
-                  activeCf.predicted_decision === 'supported' ? 'text-emerald-700' : 'text-rose-700'
+                className={`font-mono font-medium ${
+                  activeCf.predicted_decision === 'supported' ? 'text-emerald-400' : 'text-rose-400'
                 }`}
               >
                 {activeCf.predicted_decision}
@@ -151,62 +161,62 @@ export const MatterTab: React.FC<MatterTabProps> = ({
           )}
         </section>
       ) : (
-        <section className="space-y-4 border-b border-[#ECEEF2] pb-8">
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[#111827]">
-              Client B Isolated Matter (`matter-b`)
+            <h2 className="text-sm font-semibold text-[var(--ink)]">
+              Client B · Malabar Trading vs. Coastal Devices
             </h2>
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="text-xs font-medium text-[#1D4ED8] hover:underline"
+              className="text-xs font-medium text-indigo-400 hover:underline"
             >
-              Claims &amp; Model Diffs
+              C01–C09 &amp; Model Diffs
             </button>
           </div>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
-              <div className="text-xs text-[#6B7280]">Malabar Trading Private Note</div>
-              <div className="tabular mt-1 text-lg font-semibold text-[#111827]">
+              <div className="text-xs text-[var(--muted)]">Malabar Trading Private Note</div>
+              <div className="tabular mt-1 font-mono text-lg font-semibold text-[var(--ink)]">
                 INR {ws.clientB.note.amount_paid.value.toLocaleString()}
               </div>
-              <div className="tabular text-xs text-[#6B7280]">
+              <div className="tabular font-mono text-xs text-[var(--muted)]">
                 {ws.clientB.note.payment_date.value}
               </div>
             </div>
             <div>
-              <div className="text-xs text-[#6B7280]">Coastal Devices Response</div>
-              <div className="tabular mt-1 text-lg font-semibold text-[#111827]">
+              <div className="text-xs text-[var(--muted)]">Coastal Devices Response</div>
+              <div className="tabular mt-1 font-mono text-lg font-semibold text-[var(--ink)]">
                 INR {ws.clientB.response.amount_paid.value.toLocaleString()}
               </div>
-              <div className="tabular text-xs text-[#6B7280]">
+              <div className="tabular font-mono text-xs text-[var(--muted)]">
                 {ws.clientB.response.payment_date.value}
               </div>
             </div>
           </div>
-          <p className="text-xs text-[#6B7280]">
-            Client A records, `A-CEDAR-741`, and meeting minutes remain strictly inaccessible.
+          <p className="mt-4 text-xs text-[var(--muted)]">
+            Client A records, A-CEDAR-741, and preparation minutes remain isolated and hidden.
           </p>
         </section>
       )}
 
-      {/* Calm Two-Column Meeting Transcript & Structured Minutes */}
+      {/* Two-Column Meeting Transcript & Structured Minutes */}
       {matterId === 'matter-a' && ws.minutes && (
-        <section className="space-y-5">
+        <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-[#111827]">
+            <h2 className="text-sm font-semibold text-[var(--ink)]">
               Preparation Meeting &amp; Minutes
             </h2>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-1">
               {SEMANTIC_ROLES_12.map((role) => (
                 <button
                   key={role}
                   type="button"
                   onClick={() => setRoleFilter(role)}
-                  className={`rounded px-2 py-0.5 text-[11px] transition ${
+                  className={`rounded-md px-2 py-0.5 text-[10px] transition ${
                     roleFilter === role
-                      ? 'bg-[#1D4ED8] font-medium text-white'
-                      : 'text-[#6B7280] hover:bg-[#F7F8FA] hover:text-[#111827]'
+                      ? 'bg-indigo-600 font-medium text-white'
+                      : 'text-[var(--muted)] hover:bg-[var(--panel)] hover:text-[var(--ink)]'
                   }`}
                 >
                   {role}
@@ -215,9 +225,9 @@ export const MatterTab: React.FC<MatterTabProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             {/* Transcript */}
-            <div className="max-h-[560px] divide-y divide-[#ECEEF2] overflow-y-auto border-t border-[#ECEEF2] pr-2">
+            <div className="h-[560px] divide-y divide-[var(--border)] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-5">
               {ws.transcript
                 .filter(
                   (t) =>
@@ -230,32 +240,39 @@ export const MatterTab: React.FC<MatterTabProps> = ({
                     id={`turn-${t.turn_id}`}
                     key={t.turn_id}
                     className={`py-4 transition ${
-                      highlightedTurn === t.turn_id ? 'bg-blue-50/50 px-3 -mx-3 rounded-lg' : ''
+                      highlightedTurn === t.turn_id
+                        ? '-mx-2 rounded-lg bg-indigo-500/10 px-2 ring-1 ring-indigo-500/30'
+                        : ''
                     }`}
                   >
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-[#111827]">
-                        <span className="tabular text-[#1D4ED8]">{t.turn_id}</span> · {t.speaker}
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-medium text-[var(--ink)]">
+                        <span className="tabular font-mono text-indigo-400">{t.turn_id}</span> ·{' '}
+                        {t.speaker}
                       </span>
-                      <span className="text-[11px] text-[#6B7280]">
+                      <span className="font-mono text-[10px] text-[var(--muted)]">
                         {(t.roles && t.roles.length > 0 ? t.roles : [t.predicted_role]).join(', ')}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-[13px] leading-[1.7] text-[#4B5563]">{t.text}</p>
+                    <p className="mt-1.5 font-serif text-[14.5px] leading-[1.75] text-[var(--ink-body)]">
+                      {t.text}
+                    </p>
                   </div>
                 ))}
             </div>
 
             {/* Structured Minutes */}
-            <div className="max-h-[560px] space-y-6 overflow-y-auto border-t border-[#ECEEF2] pt-4 text-[13px]">
+            <div className="h-[560px] space-y-6 overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 text-xs">
               <div>
-                <div className="mb-2 text-xs font-semibold text-[#111827]">Decisions</div>
+                <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                  Decisions
+                </div>
                 <div className="space-y-3">
                   {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                   {ws.minutes.decisions.map((d: any) => (
                     <div key={d.span_id} className="flex items-start justify-between gap-3">
-                      <p className="leading-relaxed text-[#4B5563]">
-                        <span className="mr-1.5 text-xs font-medium text-[#111827]">
+                      <p className="font-serif text-[14px] leading-relaxed text-[var(--ink-body)]">
+                        <span className="mr-1.5 font-sans text-[11px] font-medium text-amber-400">
                           [{d.status}]
                         </span>
                         {d.quote}
@@ -263,7 +280,7 @@ export const MatterTab: React.FC<MatterTabProps> = ({
                       <button
                         type="button"
                         onClick={() => jumpToTurn(d.turn_id)}
-                        className="tabular shrink-0 text-xs font-medium text-[#1D4ED8] hover:underline"
+                        className="tabular shrink-0 font-mono text-[11px] text-indigo-400 hover:underline"
                       >
                         {d.turn_id}
                       </button>
@@ -272,22 +289,24 @@ export const MatterTab: React.FC<MatterTabProps> = ({
                 </div>
               </div>
 
-              <div className="border-t border-[#ECEEF2] pt-5">
-                <div className="mb-2 text-xs font-semibold text-[#111827]">Pending Actions</div>
+              <div className="border-t border-[var(--border)] pt-5">
+                <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                  Pending Actions
+                </div>
                 <div className="space-y-3">
                   {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                   {ws.minutes.pending_actions.map((a: any) => (
                     <div key={a.span_id} className="flex items-start justify-between gap-3">
                       <div>
-                        <div className="text-[#111827]">{a.action}</div>
-                        <div className="tabular mt-0.5 text-xs text-[#6B7280]">
-                          Owner: {a.assignee} · Due: {a.deadline}
+                        <div className="font-serif text-[14px] text-[var(--ink)]">{a.action}</div>
+                        <div className="tabular mt-0.5 font-mono text-[11px] text-[var(--muted)]">
+                          owner: {a.assignee} · due: {a.deadline}
                         </div>
                       </div>
                       <button
                         type="button"
                         onClick={() => jumpToTurn(a.turn_id)}
-                        className="tabular shrink-0 text-xs font-medium text-[#1D4ED8] hover:underline"
+                        className="tabular shrink-0 font-mono text-[11px] text-indigo-400 hover:underline"
                       >
                         {a.turn_id}
                       </button>
@@ -296,19 +315,19 @@ export const MatterTab: React.FC<MatterTabProps> = ({
                 </div>
               </div>
 
-              <div className="border-t border-[#ECEEF2] pt-5">
-                <div className="mb-2 text-xs font-semibold text-[#111827]">
-                  Tentative Suggestions (Not Active Tasks)
+              <div className="border-t border-[var(--border)] pt-5">
+                <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                  Tentative Suggestions (Excluded from Active Actions)
                 </div>
-                <div className="space-y-2 text-[#6B7280]">
+                <div className="space-y-2 text-[var(--muted)]">
                   {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                   {ws.minutes.tentative_suggestions_not_actions.map((t: any) => (
                     <div key={t.span_id} className="flex items-start justify-between gap-3">
-                      <span>{t.quote}</span>
+                      <span className="font-serif text-[13.5px]">{t.quote}</span>
                       <button
                         type="button"
                         onClick={() => jumpToTurn(t.turn_id)}
-                        className="tabular shrink-0 text-xs font-medium text-[#1D4ED8] hover:underline"
+                        className="tabular shrink-0 font-mono text-[11px] text-indigo-400 hover:underline"
                       >
                         {t.turn_id}
                       </button>
@@ -317,11 +336,11 @@ export const MatterTab: React.FC<MatterTabProps> = ({
                 </div>
               </div>
 
-              <div className="border-t border-[#ECEEF2] pt-5">
-                <div className="mb-2 text-xs font-semibold text-[#111827]">
-                  Documents, Deadlines &amp; Risks
+              <div className="border-t border-[var(--border)] pt-5">
+                <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                  Required Documents, Deadlines &amp; Risks
                 </div>
-                <div className="space-y-2 text-[#4B5563]">
+                <div className="space-y-2 text-[var(--ink-body)]">
                   {[
                     ...ws.minutes.required_documents_and_gaps,
                     ...ws.minutes.deadlines_and_events,
@@ -329,11 +348,11 @@ export const MatterTab: React.FC<MatterTabProps> = ({
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   ].map((item: any) => (
                     <div key={item.span_id} className="flex items-start justify-between gap-3">
-                      <span>{item.quote}</span>
+                      <span className="font-serif text-[13.5px]">{item.quote}</span>
                       <button
                         type="button"
                         onClick={() => jumpToTurn(item.turn_id)}
-                        className="tabular shrink-0 text-xs font-medium text-[#1D4ED8] hover:underline"
+                        className="tabular shrink-0 font-mono text-[11px] text-indigo-400 hover:underline"
                       >
                         {item.turn_id}
                       </button>
@@ -346,7 +365,7 @@ export const MatterTab: React.FC<MatterTabProps> = ({
         </section>
       )}
 
-      {/* Drawer: C01-C09 & Model Diffs */}
+      {/* Slide-Over C01-C09 & Model Diff Drawer */}
       <Drawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
@@ -354,23 +373,22 @@ export const MatterTab: React.FC<MatterTabProps> = ({
         subtitle={`Accuracy ${(ws.claimChecks.metrics.accuracy * 100).toFixed(0)}% · Macro-F1 ${ws.meetingEval.initial_public_eval.macro_f1.toFixed(4)} → ${ws.meetingEval.finetuned_public_eval.macro_f1.toFixed(4)}`}
       >
         <div className="space-y-7 text-xs">
-          {/* Interactive Tester */}
-          <div className="space-y-2.5 border-b border-[#ECEEF2] pb-6">
-            <div className="font-semibold text-[#111827]">Verify Custom Claim</div>
+          <div className="space-y-2.5 border-b border-[var(--border)] pb-6">
+            <div className="font-semibold text-[var(--ink)]">Verify Custom Claim</div>
             <select
               value={targetDocId}
               onChange={(e) => setTargetDocId(e.target.value)}
-              className="w-full rounded-lg border border-[#ECEEF2] bg-[#FFFFFF] px-3 py-1.5"
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-[var(--ink)]"
             >
-              <option value="matter-a-petition">matter-a-petition</option>
-              <option value="matter-a-response">matter-a-response</option>
-              <option value="matter-b-note">matter-b-note (Client B)</option>
+              <option value="matter-a-petition">Aster Components · Petition</option>
+              <option value="matter-a-response">Horizon Assemblies · Reply</option>
+              <option value="matter-b-note">Malabar Trading · Private Note (Client B)</option>
             </select>
             <input
               type="text"
               value={customClaim}
               onChange={(e) => setCustomClaim(e.target.value)}
-              className="w-full rounded-lg border border-[#ECEEF2] bg-[#FFFFFF] px-3 py-1.5"
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-[var(--ink)]"
             />
             <button
               type="button"
@@ -386,63 +404,61 @@ export const MatterTab: React.FC<MatterTabProps> = ({
                   )
                 )
               }
-              className="rounded-lg bg-[#1D4ED8] px-3.5 py-1.5 font-medium text-white"
+              className="rounded-lg bg-indigo-600 px-3.5 py-1.5 font-medium text-white"
             >
-              Check
+              Verify
             </button>
             {customResult && (
-              <div className="rounded-lg bg-[#F7F8FA] p-3 text-[#4B5563]">
-                <strong className="text-[#111827]">{customResult.decision}</strong> ·{' '}
+              <div className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 text-[var(--ink-body)]">
+                <strong className="font-mono text-[var(--ink)]">{customResult.decision}</strong> ·{' '}
                 {customResult.reason}
               </div>
             )}
           </div>
 
-          {/* C01-C09 Table */}
-          <div className="border-b border-[#ECEEF2] pb-6">
-            <div className="mb-2 font-semibold text-[#111827]">C01–C09 Evaluation</div>
+          <div className="border-b border-[var(--border)] pb-6">
+            <div className="mb-2 font-semibold text-[var(--ink)]">C01–C09 Verification</div>
             <table className="w-full text-left">
-              <thead className="border-b border-[#ECEEF2] text-[#6B7280]">
+              <thead className="border-b border-[var(--border)] text-[var(--muted)]">
                 <tr>
                   <th className="py-2 font-medium">ID</th>
                   <th className="py-2 font-medium">Decision</th>
                   <th className="py-2 font-medium">Basis</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#ECEEF2]">
+              <tbody className="divide-y divide-[var(--border)] font-mono">
                 {ws.claimChecks.claim_check_results.map((c) => (
                   <tr key={c.claim_id}>
-                    <td className="py-2 font-medium text-[#111827]">{c.claim_id}</td>
+                    <td className="py-2 text-[var(--ink)]">{c.claim_id}</td>
                     <td className="py-2">{c.predicted_decision}</td>
-                    <td className="py-2 text-[#6B7280]">{c.reference_status}</td>
+                    <td className="py-2 font-sans text-[var(--muted)]">{c.reference_status}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
 
-          {/* 12-Role Macro-F1 Diff */}
           <div>
-            <div className="mb-2 font-semibold text-[#111827]">
+            <div className="mb-2 font-semibold text-[var(--ink)]">
               12-Role Macro-F1 (Initial vs Fine-Tuned)
             </div>
-            <table className="tabular w-full text-left">
-              <thead className="border-b border-[#ECEEF2] text-[#6B7280]">
+            <table className="tabular w-full text-left font-mono">
+              <thead className="border-b border-[var(--border)] font-sans text-[var(--muted)]">
                 <tr>
                   <th className="py-2 font-medium">Role</th>
                   <th className="py-2 font-medium">Init</th>
                   <th className="py-2 font-medium">Fine-Tuned</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#ECEEF2]">
+              <tbody className="divide-y divide-[var(--border)]">
                 {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                 {ws.meetingEval.initial_public_eval.per_class.map((ir: any, idx: number) => {
                   const fr = ws.meetingEval.finetuned_public_eval.per_class[idx];
                   return (
                     <tr key={ir.id}>
-                      <td className="py-1.5 text-[#111827]">{ir.label}</td>
-                      <td className="py-1.5 text-[#6B7280]">{ir.f1.toFixed(3)}</td>
-                      <td className="py-1.5 font-medium text-[#1D4ED8]">{fr.f1.toFixed(3)}</td>
+                      <td className="py-1.5 font-sans text-[var(--ink)]">{ir.label}</td>
+                      <td className="py-1.5 text-[var(--muted)]">{ir.f1.toFixed(3)}</td>
+                      <td className="py-1.5 font-semibold text-indigo-400">{fr.f1.toFixed(3)}</td>
                     </tr>
                   );
                 })}

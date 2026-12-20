@@ -29,6 +29,19 @@ interface HighlightSegment {
   end: number;
 }
 
+function friendlyDocumentTitle(doc: DocumentRecord): string {
+  if (doc.document_id === 'statute-contract-extract-source') return `Indian Contract Act, 1872 · Page ${doc.page}`;
+  if (doc.document_id === 'statute-contract-source-hi') return `Indian Contract Act (Hindi) · Page ${doc.page}`;
+  if (doc.document_id === 'controlled-ocr-en') return 'Synthetic English Scan · OCR Sample';
+  if (doc.document_id === 'controlled-ocr-hi') return 'Synthetic Hindi Scan · OCR Sample';
+  if (doc.document_id === 'matter-a-petition') return 'Aster Components · Petition';
+  if (doc.document_id === 'matter-a-response' && doc.version_id === 'v1') return 'Horizon Assemblies · Reply v1 (28 Mar)';
+  if (doc.document_id === 'matter-a-response' && doc.version_id === 'v2') return 'Horizon Assemblies · Reply v2 (30 Mar)';
+  if (doc.document_id === 'matter-b-note') return 'Malabar Trading · Private Note';
+  if (doc.document_id === 'matter-b-response') return 'Coastal Devices · Response';
+  return `${doc.title} · p.${doc.page}`;
+}
+
 export const DocumentsTab: React.FC<DocumentsTabProps> = ({
   matterId,
   replyVersion,
@@ -102,19 +115,18 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
     return out;
   }, [resolved.text, selectedDoc.entities]);
 
-  // Subtle editorial underline / tint highlights — zero heavy pill boxes
-  const underlineTone = (label: string) => {
+  const highlightTone = (label: string) => {
     switch (label) {
       case 'AMOUNT':
-        return 'bg-emerald-50/60 decoration-emerald-500/70 underline decoration-2 underline-offset-4 hover:bg-emerald-100/70';
+        return 'underline decoration-emerald-400/75 decoration-2 underline-offset-4 bg-emerald-500/10 hover:bg-emerald-500/20';
       case 'DATE':
-        return 'bg-blue-50/60 decoration-blue-500/70 underline decoration-2 underline-offset-4 hover:bg-blue-100/70';
+        return 'underline decoration-indigo-400/75 decoration-2 underline-offset-4 bg-indigo-500/10 hover:bg-indigo-500/20';
       case 'LAW_REFERENCE':
-        return 'bg-amber-50/70 decoration-amber-500/80 underline decoration-2 underline-offset-4 hover:bg-amber-100/70';
+        return 'underline decoration-amber-400/80 decoration-2 underline-offset-4 bg-amber-500/10 hover:bg-amber-500/20';
       case 'NEGATION':
-        return 'bg-rose-50/70 decoration-rose-500/80 underline decoration-2 underline-offset-4 hover:bg-rose-100/70';
+        return 'underline decoration-rose-400/80 decoration-2 underline-offset-4 bg-rose-500/10 hover:bg-rose-500/20';
       default:
-        return 'bg-gray-100/70 decoration-gray-400 underline decoration-1 underline-offset-4 hover:bg-gray-200/70';
+        return 'underline decoration-slate-400/60 decoration-1 underline-offset-4 hover:bg-slate-500/15';
     }
   };
 
@@ -132,8 +144,8 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Flat Borderless Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#ECEEF2] pb-4">
+      {/* Minimal Floating Control Strip */}
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--panel)] px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-3">
           <select
             aria-label="Select document"
@@ -143,173 +155,184 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
               setActiveEntity(null);
               setZoom(100);
             }}
-            className="rounded-lg border border-[#ECEEF2] bg-[#FFFFFF] px-3 py-1.5 text-[13px] font-medium text-[#111827] focus:border-[#1D4ED8] focus:outline-none"
+            className="cursor-pointer bg-transparent text-[13px] font-medium text-[var(--ink)] focus:outline-none"
           >
             {docs.map((d) => (
               <option
                 key={`${d.document_id}:${d.version_id}`}
                 value={`${d.document_id}:${d.version_id}`}
+                className="bg-[var(--panel)] text-[var(--ink)]"
               >
-                {d.matter_id ? `${d.matter_id} / ` : ''}
-                {d.title} ({d.version_id} · p.{d.page})
+                {friendlyDocumentTitle(d)}
               </option>
             ))}
           </select>
 
-          <select
-            aria-label="Extraction mode"
-            value={mode}
-            onChange={(e) => setMode(e.target.value as ExtractionMode)}
-            className="rounded-lg border border-[#ECEEF2] bg-[#FFFFFF] px-3 py-1.5 text-[13px] text-[#4B5563] focus:border-[#1D4ED8] focus:outline-none"
-          >
-            <option value="auto">Auto</option>
-            <option value="native">Native PDF</option>
-            <option value="ocr">OCR (EasyOCR)</option>
-          </select>
+          <span className="text-[var(--border)]">|</span>
 
-          <span className="text-xs text-[#6B7280]">
-            {selectedDoc.scope === 'shared_public' ? 'Shared library' : selectedDoc.matter_id} ·{' '}
-            {resolved.methodUsed}
-            {showNewerNotice ? ' · Stale v1 (v2 active)' : ''}
-          </span>
+          <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--bg)] p-0.5 text-[11px]">
+            {(['auto', 'native', 'ocr'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setMode(m)}
+                className={`rounded-md px-2.5 py-0.5 uppercase tracking-wide transition ${
+                  mode === m
+                    ? 'bg-[var(--panel-alt)] font-semibold text-[var(--ink)]'
+                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {m}
+              </button>
+            ))}
+          </div>
+
+          {showNewerNotice && (
+            <span className="text-[11px] font-medium text-amber-400">
+              Stale v1 link · v2 active
+            </span>
+          )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setActiveEntity(null);
-            setDrawerOpen(true);
-          }}
-          className="text-[13px] font-medium text-[#1D4ED8] transition hover:underline"
-        >
-          Audit
-        </button>
+        <div className="flex items-center gap-4 text-xs text-[var(--muted)]">
+          <div className="tabular flex items-center gap-1.5 font-mono">
+            <button
+              type="button"
+              onClick={() => setZoom((z) => Math.max(70, z - 15))}
+              className="px-1.5 py-0.5 hover:text-[var(--ink)]"
+            >
+              −
+            </button>
+            <span>{zoom}%</span>
+            <button
+              type="button"
+              onClick={() => setZoom((z) => Math.min(180, z + 15))}
+              className="px-1.5 py-0.5 hover:text-[var(--ink)]"
+            >
+              +
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveEntity(null);
+              setDrawerOpen(true);
+            }}
+            className="text-xs font-medium text-indigo-400 transition hover:text-indigo-300"
+          >
+            Provenance &amp; Metrics
+          </button>
+        </div>
       </div>
 
-      {/* Edge-to-Edge Split Pane */}
+      {/* Borderless 50/50 Split Reader */}
       {resolved.error ? (
-        <div className="flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50/50 p-5 text-sm text-rose-900">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+        <div className="mx-auto flex max-w-4xl items-start gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-5 text-sm text-rose-200">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
           <div>
-            <div className="font-medium">
+            <div className="font-mono text-xs font-semibold">
               [{resolved.error.code}] {resolved.error.step}
             </div>
-            <p className="mt-1 text-xs text-rose-800">{resolved.error.message}</p>
+            <p className="mt-1 text-xs opacity-90">{resolved.error.message}</p>
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-          {/* Left: Crisp PDF Preview */}
-          <div className="flex flex-col">
-            <div className="mb-2.5 flex items-center justify-between text-xs text-[#6B7280]">
-              <span>
-                Original page · p.<span className="tabular">{selectedDoc.page}</span>
-              </span>
-              <div className="tabular flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setZoom((z) => Math.max(70, z - 15))}
-                  className="px-1.5 py-0.5 hover:text-[#111827]"
-                >
-                  −
-                </button>
-                <span>{zoom}%</span>
-                <button
-                  type="button"
-                  onClick={() => setZoom((z) => Math.min(180, z + 15))}
-                  className="px-1.5 py-0.5 hover:text-[#111827]"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-
-            <div className="h-[560px] overflow-auto rounded-lg border border-[#ECEEF2] bg-[#F7F8FA] p-4">
-              <div className="flex min-h-full items-start justify-center">
-                <img
-                  src={selectedDoc.preview_url}
-                  alt={`${selectedDoc.title} page ${selectedDoc.page}`}
-                  style={{ width: `${zoom}%` }}
-                  className="max-w-none bg-white object-contain ring-1 ring-[#ECEEF2]"
-                />
-              </div>
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 lg:grid-cols-2">
+          {/* Left: High-Contrast Original Page Sheet */}
+          <div className="h-[600px] overflow-auto rounded-xl border border-[var(--border)] bg-[var(--panel-alt)] p-6">
+            <div className="flex min-h-full items-start justify-center">
+              <img
+                src={selectedDoc.preview_url}
+                alt={friendlyDocumentTitle(selectedDoc)}
+                style={{ width: `${zoom}%` }}
+                className="max-w-none rounded-md bg-white object-contain shadow-xl ring-1 ring-black/10"
+              />
             </div>
           </div>
 
-          {/* Right: Clean Reading-Column Extracted Text */}
-          <div className="flex flex-col">
-            <div className="mb-2.5 flex items-center justify-between text-xs text-[#6B7280]">
-              <span>Extracted text</span>
-              <span>Click any highlight for provenance</span>
+          {/* Right: Spacious Editorial Serif Reading Pane */}
+          <div className="h-[600px] overflow-y-auto px-2 py-2 lg:px-4">
+            <div className="mb-4 flex items-center justify-between text-[11px] text-[var(--muted)]">
+              <span>{resolved.note}</span>
+              <span className="font-mono tabular">method: {resolved.methodUsed}</span>
             </div>
 
-            <div className="h-[560px] overflow-y-auto border-t border-[#ECEEF2] pt-5 pr-2">
-              <div className="max-w-prose text-[14px] leading-[1.85] text-[#111827] whitespace-pre-wrap">
-                {segments.map((seg, i) =>
-                  seg.entity ? (
-                    <button
-                      key={`${seg.start}-${i}`}
-                      type="button"
-                      onClick={() => {
-                        setActiveEntity(seg.entity!);
-                        setDrawerOpen(true);
-                      }}
-                      className={`inline cursor-pointer rounded-sm px-0.5 text-left transition focus:outline-none ${underlineTone(
-                        seg.entity.label
-                      )}`}
-                      title={`${seg.entity.label} (${seg.start}:${seg.end})`}
-                    >
-                      {seg.text}
-                    </button>
-                  ) : (
-                    <span key={`${seg.start}-${i}`}>{seg.text}</span>
-                  )
-                )}
-              </div>
+            <div className="max-w-prose font-serif text-[16px] leading-[1.9] text-[var(--ink-body)] whitespace-pre-wrap">
+              {segments.map((seg, i) =>
+                seg.entity ? (
+                  <button
+                    key={`${seg.start}-${i}`}
+                    type="button"
+                    onClick={() => {
+                      setActiveEntity(seg.entity!);
+                      setDrawerOpen(true);
+                    }}
+                    className={`inline cursor-pointer rounded-sm px-0.5 text-left text-[var(--ink)] transition focus:outline-none ${highlightTone(
+                      seg.entity.label
+                    )}`}
+                    title={`${seg.entity.label} (${seg.start}:${seg.end})`}
+                  >
+                    {seg.text}
+                  </button>
+                ) : (
+                  <span key={`${seg.start}-${i}`}>{seg.text}</span>
+                )
+              )}
             </div>
           </div>
         </div>
       )}
 
-      {/* Slide-Over Source Provenance & Audit Drawer */}
+      {/* Slide-Over Provenance & Metrics Drawer */}
       <Drawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        title={activeEntity ? 'Source Provenance' : 'Document Audit'}
-        subtitle={`${selectedDoc.title} · page ${selectedDoc.page}`}
+        title="Provenance & OCR / NER Metrics"
+        subtitle={friendlyDocumentTitle(selectedDoc)}
       >
         <div className="space-y-7 text-xs">
           {activeEntity && (
-            <div className="space-y-4 border-b border-[#ECEEF2] pb-6">
+            <div className="space-y-4 border-b border-[var(--border)] pb-6">
               <div>
-                <div className="text-[11px] font-medium text-[#6B7280]">{activeEntity.label}</div>
-                <div className="mt-1 text-base font-semibold text-[#111827]">
+                <div className="text-[11px] font-medium uppercase tracking-wider text-indigo-400">
+                  {activeEntity.label}
+                </div>
+                <div className="mt-1 font-serif text-lg text-[var(--ink)]">
                   {activeEntity.text}
                 </div>
               </div>
-              <dl className="grid grid-cols-2 gap-3 text-xs">
+
+              <dl className="grid grid-cols-2 gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
                 <div>
-                  <dt className="text-[#6B7280]">Offsets</dt>
-                  <dd className="tabular mt-0.5 font-medium text-[#1D4ED8]">
+                  <dt className="text-[var(--muted)]">Character Offsets</dt>
+                  <dd className="tabular mt-0.5 font-mono font-medium text-indigo-400">
                     {activeEntity.offset_start}:{activeEntity.offset_end}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#6B7280]">Extractor</dt>
-                  <dd className="mt-0.5 text-[#111827]">{activeEntity.method}</dd>
+                  <dt className="text-[var(--muted)]">Physical Page</dt>
+                  <dd className="tabular mt-0.5 font-mono text-[var(--ink)]">
+                    p.{selectedDoc.page} ({selectedDoc.version_id})
+                  </dd>
                 </div>
                 <div className="col-span-2">
-                  <dt className="text-[#6B7280]">SHA-256</dt>
-                  <dd className="tabular mt-0.5 break-all text-[#4B5563]">{selectedDoc.sha256}</dd>
+                  <dt className="text-[var(--muted)]">Document ID &amp; Path</dt>
+                  <dd className="mt-0.5 font-mono text-[11px] text-[var(--ink-body)] break-all">
+                    {selectedDoc.document_id} · {selectedDoc.path}
+                  </dd>
                 </div>
               </dl>
-              <div className="rounded-lg bg-[#F7F8FA] p-3.5 leading-relaxed text-[#4B5563]">
+
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 font-serif text-[14px] leading-relaxed text-[var(--muted)]">
                 …
                 {resolved.text.slice(
                   Math.max(0, activeEntity.offset_start - 100),
                   activeEntity.offset_start
                 )}
-                <mark className="bg-blue-100 px-1 text-[#111827]">{activeEntity.text}</mark>
+                <mark className="rounded bg-indigo-500/25 px-1 text-[var(--ink)]">
+                  {activeEntity.text}
+                </mark>
                 {resolved.text.slice(
                   activeEntity.offset_end,
                   Math.min(resolved.text.length, activeEntity.offset_end + 100)
@@ -319,12 +342,15 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
             </div>
           )}
 
-          {/* Duplicate Upload Check */}
-          <div className="space-y-3 border-b border-[#ECEEF2] pb-6">
-            <div className="text-xs font-semibold text-[#111827]">SHA-256 Duplicate Check</div>
-            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-[#D1D5DB] bg-[#F7F8FA] px-4 py-3.5 font-medium text-[#4B5563] transition hover:border-[#1D4ED8] hover:text-[#1D4ED8]">
+          {/* SHA-256 Duplicate Check */}
+          <div className="space-y-3 border-b border-[var(--border)] pb-6">
+            <div className="font-semibold text-[var(--ink)]">SHA-256 Duplicate Identity</div>
+            <div className="tabular rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-mono text-[11px] text-[var(--muted)] break-all">
+              {selectedDoc.sha256}
+            </div>
+            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border)] bg-[var(--bg)] px-4 py-3 font-medium text-[var(--muted)] transition hover:border-indigo-400 hover:text-[var(--ink)]">
               <Upload className="h-3.5 w-3.5" />
-              <span>Upload PDF to compare SHA-256</span>
+              <span>Verify PDF upload against SHA-256 index</span>
               <input type="file" accept=".pdf" onChange={handleFileUpload} className="hidden" />
             </label>
             <button
@@ -337,48 +363,48 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
                   message: diagnostics.duplicateExample.message,
                 })
               }
-              className="text-xs font-medium text-[#1D4ED8] hover:underline"
+              className="font-medium text-indigo-400 hover:underline"
             >
-              Test supplied Hindi duplicate
+              Test supplied Hindi duplicate (`statute_contract_source_hi_duplicate.pdf`)
             </button>
 
             {dupResult && (
-              <div className="rounded-lg bg-[#F7F8FA] p-3 text-[#4B5563]">
-                <div className="flex items-center gap-1.5 font-medium text-[#111827]">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>{dupResult.isDuplicate ? 'Duplicate matched' : 'Unique file'}</span>
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 text-[var(--ink-body)]">
+                <div className="flex items-center gap-1.5 font-semibold text-[var(--ink)]">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                  <span>{dupResult.isDuplicate ? 'Duplicate Matched' : 'Unique Document'}</span>
                 </div>
-                <p className="mt-1">{dupResult.message}</p>
+                <p className="mt-1 opacity-90">{dupResult.message}</p>
               </div>
             )}
           </div>
 
-          {/* OCR CER & NER Metrics */}
+          {/* OCR CER & NER */}
           <div className="space-y-3">
-            <div className="text-xs font-semibold text-[#111827]">OCR CER &amp; NER Evaluation</div>
+            <div className="font-semibold text-[var(--ink)]">OCR CER &amp; NER P / R / F1</div>
             <table className="tabular w-full text-left">
-              <thead className="border-b border-[#ECEEF2] text-[#6B7280]">
+              <thead className="border-b border-[var(--border)] text-[var(--muted)]">
                 <tr>
                   <th className="py-2 font-medium">Document</th>
                   <th className="py-2 font-medium">Exact CER</th>
-                  <th className="py-2 font-medium">WS-Norm CER</th>
+                  <th className="py-2 font-medium">WS-Norm</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#ECEEF2]">
+              <tbody className="divide-y divide-[var(--border)] font-mono">
                 {diagnostics.cer.map((row) => (
                   <tr key={row.document_id}>
-                    <td className="py-2 text-[#111827]">{row.document_id}</td>
+                    <td className="py-2 font-sans text-[var(--ink)]">{row.document_id}</td>
                     <td className="py-2">{row.exact_cer.toFixed(4)}</td>
                     <td className="py-2">{row.ws_norm_cer.toFixed(4)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="tabular text-[#6B7280]">
+            <div className="tabular rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-[11px] text-[var(--muted)]">
               NER ({diagnostics.ner.sample_docs} PDFs · {diagnostics.ner.gold_entities_total} spans):{' '}
-              Precision {diagnostics.ner.precision.toFixed(3)} · Recall{' '}
-              {diagnostics.ner.recall.toFixed(3)} · F1 {diagnostics.ner.f1.toFixed(3)}
-            </p>
+              P={diagnostics.ner.precision.toFixed(3)} · R={diagnostics.ner.recall.toFixed(3)} · F1=
+              {diagnostics.ner.f1.toFixed(3)}
+            </div>
           </div>
         </div>
       </Drawer>

@@ -18,30 +18,35 @@ export const RerankerTab: React.FC = () => {
   );
 
   return (
-    <div className="space-y-8">
-      {/* Minimal Metric Row */}
-      <div className="grid grid-cols-1 divide-y divide-[#ECEEF2] border-b border-[#ECEEF2] pb-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        {(['hybrid', 'pairwise_margin', 'pointwise_bce'] as const).map((cfg, i) => {
+    <div className="mx-auto max-w-6xl space-y-8">
+      {/* Clean Recall@5 & MRR@5 Summary Strip */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {(['hybrid', 'pairwise_margin', 'pointwise_bce'] as const).map((cfg) => {
           const stats = pubAvg[cfg];
           const selected = cfg === pref;
           return (
-            <div key={cfg} className={`${i > 0 ? 'sm:pl-8' : ''} ${i < 2 ? 'sm:pr-8' : ''} py-2 sm:py-0`}>
-              <div className="flex items-center gap-2 text-xs text-[#6B7280]">
+            <div
+              key={cfg}
+              className={`rounded-2xl border bg-[var(--panel)] p-5 ${
+                selected ? 'border-indigo-500/40' : 'border-[var(--border)]'
+              }`}
+            >
+              <div className="flex items-center justify-between text-xs text-[var(--muted)]">
                 <span className="capitalize">{cfg.replace('_', ' ')}</span>
-                {selected && <span className="font-medium text-[#1D4ED8]">· Selected</span>}
+                {selected && <span className="font-medium text-indigo-400">Selected</span>}
               </div>
-              <div className="tabular mt-2 flex items-baseline gap-6">
+              <div className="tabular mt-2 flex items-baseline gap-6 font-mono">
                 <div>
-                  <span className="text-2xl font-semibold text-[#111827]">
+                  <span className="text-2xl font-semibold text-[var(--ink)]">
                     {stats.doc_mrr_at_5.toFixed(4)}
                   </span>
-                  <span className="ml-1.5 text-xs text-[#6B7280]">Doc MRR@5</span>
+                  <span className="ml-1.5 font-sans text-xs text-[var(--muted)]">Doc MRR@5</span>
                 </div>
                 <div>
-                  <span className="text-lg font-medium text-[#4B5563]">
+                  <span className="text-base text-[var(--ink-body)]">
                     {stats.passage_recall_at_5.toFixed(2)}
                   </span>
-                  <span className="ml-1 text-xs text-[#6B7280]">P-R@5</span>
+                  <span className="ml-1 font-sans text-xs text-[var(--muted)]">P-R@5</span>
                 </div>
               </div>
             </div>
@@ -49,66 +54,74 @@ export const RerankerTab: React.FC = () => {
         })}
       </div>
 
-      {/* Side-by-Side Hybrid vs Reranked */}
+      {/* Side-by-Side Hybrid vs Reranked Columns */}
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <select
               aria-label="Query selector"
               value={selectedQid}
               onChange={(e) => setSelectedQid(e.target.value)}
-              className="rounded-lg border border-[#ECEEF2] bg-[#FFFFFF] px-3 py-1.5 text-[13px] font-medium text-[#111827] focus:border-[#1D4ED8] focus:outline-none"
+              className="rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 py-1.5 font-mono text-xs text-[var(--ink)] focus:outline-none"
             >
               {data.public_eval_10_queries.per_query.map((q) => (
-                <option key={q.query_id} value={q.query_id}>
+                <option key={q.query_id} value={q.query_id} className="bg-[var(--panel)]">
                   {q.query_id}
                 </option>
               ))}
             </select>
-            <span className="text-sm text-[#4B5563]">{sideBySide.question}</span>
+            <span className="truncate font-serif text-[15px] text-[var(--ink-body)]">
+              {sideBySide.question}
+            </span>
           </div>
 
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="text-[13px] font-medium text-[#1D4ED8] hover:underline"
+            className="shrink-0 text-xs font-medium text-indigo-400 hover:underline"
           >
-            Checkpoints &amp; Logs
+            Checkpoints, Ablation &amp; Logs
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-          <div>
-            <div className="mb-3 text-xs font-medium text-[#6B7280]">Hybrid (RRF)</div>
-            <div className="divide-y divide-[#ECEEF2] border-t border-[#ECEEF2]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-5">
+            <div className="mb-4 text-xs font-medium uppercase tracking-wider text-[var(--muted)]">
+              Baseline Hybrid (RRF)
+            </div>
+            <div className="divide-y divide-[var(--border)]">
               {sideBySide.hybridTop5.map((h) => (
-                <div key={`h-${h.chunk_id}`} className="py-3.5 text-xs">
-                  <div className="tabular flex justify-between text-[#111827]">
-                    <span className="font-medium">
+                <div key={`h-${h.chunk_id}`} className="py-3.5">
+                  <div className="tabular flex justify-between font-mono text-xs">
+                    <span className="text-[var(--ink)]">
                       {h.rank}. {h.document_id}
                     </span>
-                    <span className="text-[#6B7280]">{h.score.toFixed(4)}</span>
+                    <span className="text-[var(--muted)]">{h.score.toFixed(4)}</span>
                   </div>
-                  <p className="mt-1.5 line-clamp-2 leading-relaxed text-[#6B7280]">{h.text}</p>
+                  <p className="mt-1.5 line-clamp-2 font-serif text-[14px] leading-relaxed text-[var(--muted)]">
+                    {h.text}
+                  </p>
                 </div>
               ))}
             </div>
           </div>
 
-          <div>
-            <div className="mb-3 text-xs font-medium text-[#1D4ED8]">
+          <div className="rounded-2xl border border-indigo-500/30 bg-[var(--panel)] p-5">
+            <div className="mb-4 text-xs font-medium uppercase tracking-wider text-indigo-400">
               Reranked ({pref})
             </div>
-            <div className="divide-y divide-[#ECEEF2] border-t border-[#ECEEF2]">
+            <div className="divide-y divide-[var(--border)]">
               {sideBySide.rerankedTop5.map((r) => (
-                <div key={`r-${r.chunk_id}`} className="py-3.5 text-xs">
-                  <div className="tabular flex justify-between text-[#111827]">
-                    <span className="font-medium">
+                <div key={`r-${r.chunk_id}`} className="py-3.5">
+                  <div className="tabular flex justify-between font-mono text-xs">
+                    <span className="text-[var(--ink)]">
                       {r.rank}. {r.document_id}
                     </span>
-                    <span className="font-medium text-[#1D4ED8]">{r.score.toFixed(4)}</span>
+                    <span className="text-indigo-400">{r.score.toFixed(4)}</span>
                   </div>
-                  <p className="mt-1.5 line-clamp-2 leading-relaxed text-[#6B7280]">{r.text}</p>
+                  <p className="mt-1.5 line-clamp-2 font-serif text-[14px] leading-relaxed text-[var(--ink-body)]">
+                    {r.text}
+                  </p>
                 </div>
               ))}
             </div>
@@ -116,20 +129,20 @@ export const RerankerTab: React.FC = () => {
         </div>
       </div>
 
-      {/* Drawer: Checkpoints, Ablation & Pairs */}
+      {/* Drawer */}
       <Drawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        title="Checkpoints, Ablation & Checked Pairs"
-        subtitle={`${data.dataset_summary.total_pairs} train-only pairs · Zero public leakage`}
+        title="Checkpoints, Ablation & Logs"
+        subtitle={`${data.dataset_summary.total_pairs} train-only pairs · Zero leakage`}
       >
         <div className="space-y-6 text-xs">
-          <p className="leading-relaxed text-[#4B5563]">{data.ablation_description}</p>
+          <p className="leading-relaxed text-[var(--ink-body)]">{data.ablation_description}</p>
 
-          <div className="grid grid-cols-2 gap-6 border-y border-[#ECEEF2] py-5">
+          <div className="grid grid-cols-2 gap-4 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
             <div>
-              <div className="mb-2 font-semibold text-[#111827]">Pairwise Margin</div>
-              <div className="tabular space-y-1 text-[#6B7280]">
+              <div className="mb-2 font-semibold text-[var(--ink)]">Pairwise Margin</div>
+              <div className="tabular space-y-1 font-mono text-[11px] text-[var(--muted)]">
                 {data.validation_selection.pairwise_margin_logs.map((l) => (
                   <div key={l.epoch} className="flex justify-between">
                     <span>Ep {l.epoch}</span>
@@ -141,8 +154,8 @@ export const RerankerTab: React.FC = () => {
               </div>
             </div>
             <div>
-              <div className="mb-2 font-semibold text-[#1D4ED8]">Pointwise BCE</div>
-              <div className="tabular space-y-1 text-[#6B7280]">
+              <div className="mb-2 font-semibold text-indigo-400">Pointwise BCE</div>
+              <div className="tabular space-y-1 font-mono text-[11px] text-[var(--muted)]">
                 {data.validation_selection.pointwise_bce_logs.map((l) => (
                   <div key={l.epoch} className="flex justify-between">
                     <span>Ep {l.epoch}</span>
@@ -157,7 +170,7 @@ export const RerankerTab: React.FC = () => {
 
           <div>
             <div className="mb-3 flex items-center justify-between">
-              <span className="font-semibold text-[#111827]">
+              <span className="font-semibold text-[var(--ink)]">
                 Checked Pairs ({filteredPairs.length})
               </span>
               <div className="flex gap-2">
@@ -166,8 +179,8 @@ export const RerankerTab: React.FC = () => {
                     key={sp}
                     type="button"
                     onClick={() => setSplitFilter(sp)}
-                    className={`px-2 py-0.5 text-xs ${
-                      splitFilter === sp ? 'font-semibold text-[#1D4ED8]' : 'text-[#6B7280]'
+                    className={`px-2 py-0.5 ${
+                      splitFilter === sp ? 'font-semibold text-indigo-400' : 'text-[var(--muted)]'
                     }`}
                   >
                     {sp}
@@ -175,13 +188,13 @@ export const RerankerTab: React.FC = () => {
                 ))}
               </div>
             </div>
-            <div className="divide-y divide-[#ECEEF2] border-t border-[#ECEEF2]">
+            <div className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
               {filteredPairs.slice(0, 40).map((p) => (
-                <div key={p.pair_id} className="flex items-center justify-between py-2">
-                  <span className="text-[#111827]">
+                <div key={p.pair_id} className="flex items-center justify-between py-2 font-mono text-[11px]">
+                  <span className="text-[var(--ink-body)]">
                     {p.pair_id} · {p.document_id}
                   </span>
-                  <span className="text-[#6B7280]">
+                  <span className="text-[var(--muted)]">
                     {p.split} · {p.label === 1 ? 'pos' : p.hard_negative ? 'hard-neg' : 'neg'}
                   </span>
                 </div>
