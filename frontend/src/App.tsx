@@ -7,8 +7,8 @@ import {
   TabKey,
 } from './types/vaidh';
 import { detectBackendMode, getLibraryStats } from './api/vaidhClient';
-import { Rail } from './components/Rail';
-import { TopBar } from './components/TopBar';
+import { SidebarNav } from './components/SidebarNav';
+import { TopHeader } from './components/TopHeader';
 import { Drawer } from './components/Drawer';
 import { DocumentsTab } from './components/DocumentsTab';
 import { SearchTab } from './components/SearchTab';
@@ -17,7 +17,9 @@ import { MatterTab } from './components/MatterTab';
 import { SystemTab } from './components/SystemTab';
 
 export default function App() {
-  const [theme, setTheme] = useState<'dark' | 'paper'>('dark');
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [matterId, setMatterId] = useState<MatterId>('matter-a');
   const [replyVersion, setReplyVersion] = useState<ReplyVersion>('v1');
   const [simulation, setSimulation] = useState<SimulationFlags>({
@@ -56,27 +58,36 @@ export default function App() {
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-[var(--bg)] text-[var(--ink)]">
-      <Rail
+      <SidebarNav
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+        mobileOpen={mobileNavOpen}
+        onCloseMobile={() => setMobileNavOpen(false)}
         activeTab={activeTab}
         onSelectTab={setActiveTab}
+        matterId={matterId}
+        onChangeMatter={handleChangeMatter}
+        replyVersion={replyVersion}
+        onChangeReplyVersion={setReplyVersion}
         theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'paper' : 'dark'))}
+        onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
         simulation={simulation}
-        onChangeSimulation={setSimulation}
-        onReset={handleReset}
+        onOpenAudit={() => setAuditOpen(true)}
+        libraryStats={libraryStats}
       />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <TopBar
+        <TopHeader
+          activeTab={activeTab}
           matterId={matterId}
-          onChangeMatter={handleChangeMatter}
           replyVersion={replyVersion}
-          onChangeReplyVersion={setReplyVersion}
           simulation={simulation}
+          onOpenMobileNav={() => setMobileNavOpen(true)}
           onOpenAudit={() => setAuditOpen(true)}
+          onReset={handleReset}
         />
 
-        <main className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-10">
+        <main className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">
           {activeTab === 'documents' && (
             <DocumentsTab
               matterId={matterId}
@@ -105,62 +116,62 @@ export default function App() {
         </main>
       </div>
 
-      {/* Global Audit Drawer */}
+      {/* Controls & Audit Drawer */}
       <Drawer
         open={auditOpen}
         onClose={() => setAuditOpen(false)}
-        title="Workspace Audit & Controls"
+        title="Workspace Controls & Fault Simulation"
         subtitle={
           matterId === 'matter-a'
             ? `Client A · Aster Components (${replyVersion})`
             : 'Client B · Malabar Trading (Isolated)'
         }
       >
-        <div className="space-y-6 text-xs">
-          <div className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
-            <div className="font-semibold text-[var(--ink)]">Library &amp; Adapter State</div>
+        <div className="space-y-5 text-xs">
+          <div className="space-y-2 rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
+            <div className="font-semibold text-[var(--ink)]">Library &amp; Backend</div>
             <div className="tabular font-mono text-[11px] text-[var(--muted)]">
-              Corpus: {libraryStats.docs} records · {libraryStats.words.toLocaleString()} words ·{' '}
+              {libraryStats.docs} records · {libraryStats.words.toLocaleString()} words ·{' '}
               {libraryStats.chunks.toLocaleString()} chunks
             </div>
             <div className="font-mono text-[11px] text-[var(--muted)]">
-              Backend Adapter: {backendMode === 'fastapi' ? 'Python API (:8000)' : 'Bundled Artifacts'}
+              Adapter: {backendMode === 'fastapi' ? 'Python API (:8000)' : 'Verified Static Bundle'}
             </div>
           </div>
 
-          <div className="space-y-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
-            <div className="font-semibold text-[var(--ink)]">Fault Simulation</div>
-            <label className="flex cursor-pointer items-center gap-2 text-[var(--ink-body)]">
+          <div className="space-y-2.5 rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
+            <div className="font-semibold text-[var(--ink)]">Task 5 Fault Simulation</div>
+            <label className="flex cursor-pointer items-center gap-2 text-[var(--ink-2)]">
               <input
                 type="checkbox"
                 checked={simulation.unreadablePdf}
                 onChange={(e) =>
                   setSimulation({ ...simulation, unreadablePdf: e.target.checked })
                 }
-                className="rounded accent-indigo-500"
+                className="rounded accent-blue-600"
               />
               <span>Simulate unreadable PDF (PDF_READ_ERROR)</span>
             </label>
-            <label className="flex cursor-pointer items-center gap-2 text-[var(--ink-body)]">
+            <label className="flex cursor-pointer items-center gap-2 text-[var(--ink-2)]">
               <input
                 type="checkbox"
                 checked={simulation.unavailableModel}
                 onChange={(e) =>
                   setSimulation({ ...simulation, unavailableModel: e.target.checked })
                 }
-                className="rounded accent-indigo-500"
+                className="rounded accent-blue-600"
               />
               <span>Simulate unavailable model (MODEL_UNAVAILABLE_ERROR)</span>
             </label>
           </div>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => setTheme((t) => (t === 'dark' ? 'paper' : 'dark'))}
-              className="rounded-lg border border-[var(--border)] bg-[var(--panel-alt)] px-3.5 py-2 font-medium text-[var(--ink)]"
+              onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2 font-medium text-[var(--ink)]"
             >
-              Theme: {theme === 'dark' ? 'Dark Studio' : 'Warm Paper'}
+              Switch to {theme === 'light' ? 'Dark' : 'Light'} Mode
             </button>
             <button
               type="button"
@@ -168,9 +179,9 @@ export default function App() {
                 handleReset();
                 setAuditOpen(false);
               }}
-              className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+              className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-2 font-medium text-[var(--muted)] hover:text-[var(--ink)]"
             >
-              Reset All State
+              Reset Demo
             </button>
           </div>
         </div>
