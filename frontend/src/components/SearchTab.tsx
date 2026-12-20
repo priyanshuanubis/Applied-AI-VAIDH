@@ -240,7 +240,7 @@ export const SearchTab: React.FC<SearchTabProps> = ({
                   t: chosen.filters.document_type || '',
                 });
               }}
-              className="max-w-[240px] truncate bg-transparent text-[11px] text-[var(--muted)] focus:outline-none"
+              className="max-w-[230px] truncate rounded-lg border border-[var(--border)] bg-[var(--panel)] px-2.5 py-1 text-[11px] text-[var(--ink)] focus:outline-none"
             >
               <option value="" className="bg-[var(--panel)] text-[var(--ink)]">
                 Benchmark queries…
@@ -298,19 +298,23 @@ export const SearchTab: React.FC<SearchTabProps> = ({
 
             <p className="font-serif text-[17px] leading-[1.85] text-[var(--ink)]">
               {persistedResult.answer.answer_text}
-              {persistedResult.hits.map((h) => (
-                <sup key={h.chunk_id} className="ml-1">
+            </p>
+            {persistedResult.hits.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                <span className="text-[var(--muted)]">Jump to passage:</span>
+                {persistedResult.hits.map((h) => (
                   <button
+                    key={h.chunk_id}
                     type="button"
                     onClick={() => jumpToCitation(h)}
-                    className="tabular font-mono text-[11px] font-medium text-[var(--accent-text)] hover:underline"
+                    className="tabular rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--accent-text)] transition hover:border-indigo-500/40"
                     title={h.title || h.document_id}
                   >
-                    [{h.rank}]
+                    [{h.rank}] {h.document_id}
                   </button>
-                </sup>
-              ))}
-            </p>
+                ))}
+              </div>
+            )}
 
             {persistedResult.answer.limiting_evidence_included && (
               <div className="rounded-xl border border-[var(--amber-border)] bg-[var(--amber-soft)] px-4 py-3 text-xs leading-relaxed text-[var(--amber-body)]">

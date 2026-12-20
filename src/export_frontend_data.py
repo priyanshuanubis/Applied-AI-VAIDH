@@ -132,6 +132,8 @@ def export_bundle() -> Path:
 
     eval_qs = [json.loads(l) for l in open(EVAL_DIR / "retrieval_queries.jsonl", encoding="utf-8")]
     t3_per_q = {q["query_id"]: q for q in t3["public_eval_10_queries"]["per_query"]}
+    chunk_by_span = {(c.document_id, c.offset_start, c.offset_end): c for c in chunks_corpus}
+    doc_meta_by_id = {d["document_id"]: d for d in docs_corpus}
 
     search_presets: List[Dict[str, Any]] = []
     for q in eval_qs:
@@ -143,15 +145,32 @@ def export_bundle() -> Path:
 
         sparse_hits = engine.search_sparse(qtext, top_k=5, court=court, decision_date_to=d_to, document_type=dtype)
         dense_hits = engine.search_dense(qtext, top_k=5, court=court, decision_date_to=d_to, document_type=dtype)
-        hybrid_pool = engine.search_hybrid(qtext, top_k=10, court=court, decision_date_to=d_to, document_type=dtype)
+        hybrid_pool = engine.search_hybrid(qtext, top_k=20, court=court, decision_date_to=d_to, document_type=dtype)
         hybrid_top5 = hybrid_pool[:5]
 
         graph_info = kg.retrieve_via_graph(
-            qtext, seed_results=hybrid_pool, court=court, decision_date_to=d_to, document_type=dtype
+            qtext, seed_results=hybrid_pool[:10], court=court, decision_date_to=d_to, document_type=dtype
         )
-        graph_fused = kg.fuse_with_search(hybrid_pool, graph_info["graph_chunks"], top_k=5)
+        graph_fused = kg.fuse_with_search(hybrid_pool[:10], graph_info["graph_chunks"], top_k=5)
 
-        rerank_top5 = t3_per_q.get(qid, {}).get("pointwise_bce_top5", hybrid_top5)
+        raw_rerank = t3_per_q.get(qid, {}).get("pointwise_bce_top5", hybrid_top5)
+        rerank_top5 = []
+        for idx, rh in enumerate(raw_rerank):
+            key = (rh.get("document_id"), rh.get("offset_start"), rh.get("offset_end"))
+            ch = chunk_by_span.get(key)
+            dm = doc_meta_by_id.get(rh.get("document_id", ""), {})
+            merged = dict(rh)
+            merged["rank"] = rh.get("rank", idx + 1)
+            merged["chunk_id"] = rh.get("chunk_id") or (ch.chunk_id if ch else f"{rh.get('document_id')}_rr_{idx}")
+            merged["title"] = rh.get("title") or dm.get("title", "")
+            merged["text"] = rh.get("text") or (ch.text if ch else "")
+            merged["score"] = float(rh.get("score") if rh.get("score") is not None else rh.get("rerank_score", 0.0))
+            merged["court"] = rh.get("court") if "court" in rh else dm.get("court")
+            merged["decision_date"] = rh.get("decision_date") if "decision_date" in rh else dm.get("decision_date")
+            merged["document_type"] = rh.get("document_type") if "document_type" in rh else dm.get("document_type")
+            merged["pdf_path"] = rh.get("pdf_path") or (ch.pdf_path if ch else None)
+            merged["pdf_page"] = rh.get("pdf_page") or (ch.pdf_page if ch else None)
+            rerank_top5.append(merged)
         ans_hybrid = generate_cited_answer(qtext, hybrid_top5, max_sentences=5)
         ans_graph = generate_cited_answer(qtext, graph_fused, max_sentences=5)
 
