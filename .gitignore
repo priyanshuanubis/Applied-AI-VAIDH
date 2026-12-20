@@ -9,3 +9,5 @@ Thumbs.db
 *.tmp
 *.bak
 artifacts/cache/
+frontend/node_modules/
+frontend/dist/
