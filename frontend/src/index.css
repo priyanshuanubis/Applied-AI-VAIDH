@@ -4,26 +4,25 @@
 
 @layer base {
   body {
-    @apply bg-[#F6F8FB] text-[#0F172A] font-sans antialiased;
+    @apply bg-[#FFFFFF] text-[#111827] font-sans antialiased;
   }
 }
 
-.num-tabular {
+.tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Tactile thin scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #d1d5db;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #9ca3af;
 }
