@@ -132,6 +132,7 @@ def export_bundle() -> Path:
 
     eval_qs = [json.loads(l) for l in open(EVAL_DIR / "retrieval_queries.jsonl", encoding="utf-8")]
     t3_per_q = {q["query_id"]: q for q in t3["public_eval_10_queries"]["per_query"]}
+    chunk_by_id = {c.chunk_id: c for c in chunks_corpus}
     chunk_by_span = {(c.document_id, c.offset_start, c.offset_end): c for c in chunks_corpus}
     doc_meta_by_id = {d["document_id"]: d for d in docs_corpus}
 
@@ -156,15 +157,18 @@ def export_bundle() -> Path:
         raw_rerank = t3_per_q.get(qid, {}).get("pointwise_bce_top5", hybrid_top5)
         rerank_top5 = []
         for idx, rh in enumerate(raw_rerank):
+            cid = rh.get("chunk_id")
             key = (rh.get("document_id"), rh.get("offset_start"), rh.get("offset_end"))
-            ch = chunk_by_span.get(key)
+            ch = chunk_by_id.get(cid) if cid else chunk_by_span.get(key)
             dm = doc_meta_by_id.get(rh.get("document_id", ""), {})
             merged = dict(rh)
             merged["rank"] = rh.get("rank", idx + 1)
-            merged["chunk_id"] = rh.get("chunk_id") or (ch.chunk_id if ch else f"{rh.get('document_id')}_rr_{idx}")
+            merged["chunk_id"] = cid or (ch.chunk_id if ch else f"{rh.get('document_id')}_rr_{idx}")
             merged["title"] = rh.get("title") or dm.get("title", "")
             merged["text"] = rh.get("text") or (ch.text if ch else "")
             merged["score"] = float(rh.get("score") if rh.get("score") is not None else rh.get("rerank_score", 0.0))
+            merged["offset_start"] = rh.get("offset_start") if rh.get("offset_start") is not None else (ch.offset_start if ch else 0)
+            merged["offset_end"] = rh.get("offset_end") if rh.get("offset_end") is not None else (ch.offset_end if ch else 0)
             merged["court"] = rh.get("court") if "court" in rh else dm.get("court")
             merged["decision_date"] = rh.get("decision_date") if "decision_date" in rh else dm.get("decision_date")
             merged["document_type"] = rh.get("document_type") if "document_type" in rh else dm.get("document_type")
