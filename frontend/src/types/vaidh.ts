@@ -154,4 +154,5 @@ export interface TranscriptTurn {
   speaker: string;
   text: string;
   predicted_role: string;
+  roles?: string[];
 }

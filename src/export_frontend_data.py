@@ -203,13 +203,15 @@ def export_bundle() -> Path:
             }
         )
 
-    # 3. Client A meeting transcript merged with predicted roles from minutes
+    # 3. Client A meeting transcript merged with ALL predicted span roles from minutes
+    import re
+
     raw_lines = [
         line.strip()
         for line in (DATA_DIR / "meetings" / "client_a_meeting.txt").read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
-    role_by_turn: Dict[str, str] = {}
+    roles_by_turn: Dict[str, List[str]] = {}
     for bucket in (
         "decisions",
         "pending_actions",
@@ -221,23 +223,26 @@ def export_bundle() -> Path:
     ):
         for entry in minutes.get(bucket, []):
             tid = entry.get("turn_id")
-            if tid and tid not in role_by_turn:
-                role_by_turn[tid] = entry.get("predicted_role", bucket)
+            role = entry.get("predicted_role")
+            if tid and role:
+                roles_by_turn.setdefault(tid, [])
+                if role not in roles_by_turn[tid]:
+                    roles_by_turn[tid].append(role)
 
     transcript_turns = []
     for ln in raw_lines:
-        # Format: M01 [Speaker]: text
-        parts = ln.split(":", 1)
-        head = parts[0].strip()
-        body = parts[1].strip() if len(parts) > 1 else ""
-        turn_id = head.split()[0] if head else ""
-        speaker = head[len(turn_id) :].strip().strip("[]")
+        m = re.match(r"^\[(M\d+)\]\s+([^:]+):\s*(.+)$", ln)
+        if not m:
+            continue
+        turn_id, speaker, body = m.group(1), m.group(2).strip(), m.group(3).strip()
+        t_roles = roles_by_turn.get(turn_id, ["OTHER"])
         transcript_turns.append(
             {
                 "turn_id": turn_id,
-                "speaker": speaker or "Participant",
+                "speaker": speaker,
                 "text": body,
-                "predicted_role": role_by_turn.get(turn_id, "background_or_context"),
+                "predicted_role": t_roles[0],
+                "roles": t_roles,
             }
         )
 

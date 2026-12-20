@@ -35,6 +35,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabKey>('documents');
   const [backendMode, setBackendMode] = useState<'local-adapter' | 'fastapi'>('local-adapter');
   const [persistedSearch, setPersistedSearch] = useState<SearchResponse | null>(null);
+  const [q10Token, setQ10Token] = useState(0);
 
   const libraryStats = useMemo(() => getLibraryStats(), []);
 
@@ -42,12 +43,16 @@ export default function App() {
     void detectBackendMode().then(setBackendMode);
   }, []);
 
-  // Strict client matter isolation: wipe cached search state on workspace switch
   const handleChangeMatter = (nextMatter: MatterId) => {
     if (nextMatter !== matterId) {
       setPersistedSearch(null);
       setMatterId(nextMatter);
     }
+  };
+
+  const handleQuickPetition = () => {
+    setActiveTab('search');
+    setQ10Token((n) => n + 1);
   };
 
   const handleResetWorkspace = () => {
@@ -77,7 +82,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+    <div className="flex min-h-screen bg-[#F6F8FB] text-[#0F172A]">
       <Sidebar
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
@@ -87,6 +92,7 @@ export default function App() {
         onChangeReplyVersion={setReplyVersion}
         simulation={simulation}
         onChangeSimulation={setSimulation}
+        onResetWorkspace={handleResetWorkspace}
         libraryStats={libraryStats}
       />
 
@@ -96,12 +102,14 @@ export default function App() {
           replyVersion={replyVersion}
           simulation={simulation}
           backendMode={backendMode}
+          onQuickSearch={() => setActiveTab('search')}
+          onQuickPetition={handleQuickPetition}
           onResetWorkspace={handleResetWorkspace}
           onExportSession={handleExportSession}
         />
 
-        {/* Horizontal 5-Tab Navigation */}
-        <nav className="border-b border-[#E2E8F0] bg-[#FFFFFF] px-6">
+        {/* 5 Primary Workspace Tabs */}
+        <nav className="border-b border-[#E6EAF0] bg-[#FFFFFF] px-6">
           <div className="flex gap-6 overflow-x-auto">
             {TABS.map((t) => {
               const Icon = t.icon;
@@ -111,13 +119,13 @@ export default function App() {
                   key={t.key}
                   type="button"
                   onClick={() => setActiveTab(t.key)}
-                  className={`inline-flex shrink-0 items-center gap-2 border-b-2 py-3 text-sm font-medium transition ${
+                  className={`inline-flex shrink-0 items-center gap-2 border-b-2 py-3 text-[13.5px] font-medium transition focus:outline-none ${
                     active
-                      ? 'border-[#2563EB] text-[#0F172A]'
+                      ? 'border-[#1E40AF] font-semibold text-[#0F172A]'
                       : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
                   }`}
                 >
-                  <Icon className={`h-4 w-4 ${active ? 'text-[#2563EB]' : 'text-[#94A3B8]'}`} />
+                  <Icon className={`h-4 w-4 ${active ? 'text-[#1E40AF]' : 'text-[#64748B]'}`} />
                   <span>{t.label}</span>
                 </button>
               );
@@ -140,6 +148,7 @@ export default function App() {
               simulation={simulation}
               persistedResult={persistedSearch}
               onPersistResult={setPersistedSearch}
+              autoTriggerQ10Token={q10Token}
             />
           )}
           {activeTab === 'reranker' && <RerankerTab />}

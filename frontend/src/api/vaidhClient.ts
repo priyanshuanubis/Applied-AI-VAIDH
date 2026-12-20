@@ -312,6 +312,22 @@ export function getRerankerData() {
   };
 }
 
+export function getRerankerSideBySide(queryId: string): {
+  queryId: string;
+  question: string;
+  hybridTop5: SearchHit[];
+  rerankedTop5: SearchHit[];
+} {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const found = (bundle.search.presets as any[]).find((p) => p.query_id === queryId) || bundle.search.presets[0];
+  return {
+    queryId: found.query_id,
+    question: found.question,
+    hybridTop5: found.hybrid_top5 as SearchHit[],
+    rerankedTop5: found.reranked_top5 as SearchHit[],
+  };
+}
+
 export function getMatterWorkspace(matterId: MatterId, replyVersion: ReplyVersion, sim: SimulationFlags) {
   if (sim.unreadablePdf) {
     return {
