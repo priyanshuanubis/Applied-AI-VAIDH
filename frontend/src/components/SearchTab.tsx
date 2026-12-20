@@ -67,7 +67,7 @@ export const SearchTab: React.FC<SearchTabProps> = ({
     const activeM = override?.m ?? method;
     const activeG = override?.g ?? useGraph;
     const activeCourt = (override?.c ?? court) || null;
-    const activeDate = (override?.d ?? dateTo) || null;
+    const activeDate = ((override?.d ?? dateTo) || '').trim() || null;
     const activeType = (override?.t ?? docType) || null;
 
     if (!activeQ.trim()) {
@@ -75,6 +75,15 @@ export const SearchTab: React.FC<SearchTabProps> = ({
         code: 'EMPTY_QUERY',
         step: 'search.validate_input',
         message: 'Enter a legal research question.',
+      });
+      return;
+    }
+
+    if (activeDate && !/^\d{4}-\d{2}-\d{2}$/.test(activeDate)) {
+      setError({
+        code: 'INVALID_DATE_FILTER',
+        step: 'search.validate_filters',
+        message: 'Decision date filter must follow YYYY-MM-DD (e.g. 2015-12-31).',
       });
       return;
     }
@@ -99,12 +108,13 @@ export const SearchTab: React.FC<SearchTabProps> = ({
     }
   };
 
+  // Re-evaluate automatically when simulation.unavailableModel toggles so stale neural answers never bypass simulated failure
   useEffect(() => {
-    if (!persistedResult) {
+    if (!persistedResult || simulation.unavailableModel) {
       void executeSearch();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [simulation.unavailableModel]);
 
   const handleUseQ10 = () => {
     const q10 = presets.find((p) => p.is_petition_derived);
@@ -128,12 +138,14 @@ export const SearchTab: React.FC<SearchTabProps> = ({
     document.getElementById(`hit-${hit.chunk_id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
+  const activeFilterCount = [court, dateTo.trim(), docType].filter(Boolean).length;
+
   return (
     <div className="mx-auto max-w-4xl space-y-10">
       {/* Centered Editorial Prompt Bar */}
       <div className="space-y-3">
-        <div className="flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-4 py-3 focus-within:border-indigo-500/60">
-          <Search className="h-4 w-4 shrink-0 text-[var(--muted)]" />
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-4 py-2.5 focus-within:border-indigo-500/60 sm:flex-nowrap">
+          <Search className="hidden h-4 w-4 shrink-0 text-[var(--muted)] sm:block" />
           <input
             type="text"
             value={query}
@@ -143,30 +155,32 @@ export const SearchTab: React.FC<SearchTabProps> = ({
             }}
             onKeyDown={(e) => e.key === 'Enter' && void executeSearch()}
             placeholder="Ask a precedent or statutory question across 244 records…"
-            className="min-w-0 flex-1 bg-transparent text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent py-1 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none"
           />
-          {matterId === 'matter-a' && (
+          <div className="flex shrink-0 items-center gap-2">
+            {matterId === 'matter-a' && (
+              <button
+                type="button"
+                onClick={handleUseQ10}
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-indigo-500/30 bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent-text)] transition hover:opacity-90"
+              >
+                <Sparkles className="h-3 w-3" />
+                <span>Petition Q10</span>
+              </button>
+            )}
             <button
               type="button"
-              onClick={handleUseQ10}
-              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-medium text-indigo-300 transition hover:bg-indigo-500/20"
+              onClick={() => void executeSearch()}
+              className="shrink-0 whitespace-nowrap rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-indigo-500"
             >
-              <Sparkles className="h-3 w-3" />
-              <span>Petition Q10</span>
+              Ask
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => void executeSearch()}
-            className="shrink-0 rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-indigo-500"
-          >
-            Ask
-          </button>
+          </div>
         </div>
 
         {/* Segmented Method + Graph Toggle + Drawer */}
         <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs">
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
             <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--panel)] p-0.5">
               {(
                 [
@@ -183,7 +197,7 @@ export const SearchTab: React.FC<SearchTabProps> = ({
                     setMethod(opt.id);
                     void executeSearch({ m: opt.id });
                   }}
-                  className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
+                  className={`whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
                     method === opt.id
                       ? 'bg-[var(--panel-alt)] text-[var(--ink)]'
                       : 'text-[var(--muted)] hover:text-[var(--ink)]'
@@ -194,7 +208,7 @@ export const SearchTab: React.FC<SearchTabProps> = ({
               ))}
             </div>
 
-            <label className="flex cursor-pointer items-center gap-1.5 text-[var(--muted)] hover:text-[var(--ink)]">
+            <label className="flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-[var(--muted)] hover:text-[var(--ink)]">
               <input
                 type="checkbox"
                 checked={useGraph}
@@ -226,13 +240,17 @@ export const SearchTab: React.FC<SearchTabProps> = ({
                   t: chosen.filters.document_type || '',
                 });
               }}
-              className="bg-transparent text-[11px] text-[var(--muted)] focus:outline-none"
+              className="max-w-[240px] truncate bg-transparent text-[11px] text-[var(--muted)] focus:outline-none"
             >
-              <option value="" className="bg-[var(--panel)]">
+              <option value="" className="bg-[var(--panel)] text-[var(--ink)]">
                 Benchmark queries…
               </option>
               {presets.map((p) => (
-                <option key={p.query_id} value={p.query_id} className="bg-[var(--panel)]">
+                <option
+                  key={p.query_id}
+                  value={p.query_id}
+                  className="bg-[var(--panel)] text-[var(--ink)]"
+                >
                   {p.query_id}: {p.question.slice(0, 52)}…
                 </option>
               ))}
@@ -242,17 +260,19 @@ export const SearchTab: React.FC<SearchTabProps> = ({
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-400 hover:text-indigo-300"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium text-[var(--accent-text)] hover:underline"
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
-            <span>Filters &amp; Graph Diff</span>
+            <span>
+              Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''} &amp; Graph Diff
+            </span>
           </button>
         </div>
       </div>
 
       {/* Error */}
       {error && (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-200">
+        <div className="rounded-xl border border-[var(--rose-border)] bg-[var(--rose-soft)] p-4 text-xs text-[var(--rose-text)]">
           <span className="font-mono font-semibold">[{error.code}]</span> {error.message}
         </div>
       )}
@@ -260,14 +280,16 @@ export const SearchTab: React.FC<SearchTabProps> = ({
       {/* Memo-Style Grounded Output */}
       {persistedResult && !error && (
         <div className="space-y-9">
-          <article className="space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-7">
-            <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-[var(--muted)]">
-              <span>{persistedResult.answer.sufficient ? 'Legal Memo Synthesis' : 'Insufficient Record'}</span>
+          <article className="space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 sm:p-7">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] uppercase tracking-wider text-[var(--muted)]">
+              <span>
+                {persistedResult.answer.sufficient ? 'Legal Memo Synthesis' : 'Insufficient Record'}
+              </span>
               {persistedResult.graph_info && (
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(true)}
-                  className="font-medium text-indigo-400 hover:underline"
+                  className="font-medium text-[var(--accent-text)] hover:underline"
                 >
                   {persistedResult.graph_info.examined_paths.length} graph paths →
                 </button>
@@ -281,7 +303,7 @@ export const SearchTab: React.FC<SearchTabProps> = ({
                   <button
                     type="button"
                     onClick={() => jumpToCitation(h)}
-                    className="tabular font-mono text-[11px] font-medium text-indigo-400 hover:underline"
+                    className="tabular font-mono text-[11px] font-medium text-[var(--accent-text)] hover:underline"
                     title={h.title || h.document_id}
                   >
                     [{h.rank}]
@@ -291,64 +313,82 @@ export const SearchTab: React.FC<SearchTabProps> = ({
             </p>
 
             {persistedResult.answer.limiting_evidence_included && (
-              <div className="rounded-xl border border-amber-500/25 bg-[var(--amber-soft)] px-4 py-3 text-xs leading-relaxed text-amber-200">
-                <strong className="font-semibold text-amber-300">Opposing / Limiting Authority:</strong>{' '}
+              <div className="rounded-xl border border-[var(--amber-border)] bg-[var(--amber-soft)] px-4 py-3 text-xs leading-relaxed text-[var(--amber-body)]">
+                <strong className="font-semibold text-[var(--amber-text)]">
+                  Opposing / Limiting Authority:
+                </strong>{' '}
                 Retrieved passages include statutory exceptions or judicial limits qualifying general relief.
               </div>
             )}
           </article>
 
           {/* Ranked Passage Cards */}
-          <div className="space-y-3">
-            <div className="px-1 text-xs font-medium text-[var(--muted)]">
-              Supporting Passages ({persistedResult.hits.length})
-            </div>
+          {persistedResult.hits.length > 0 ? (
+            <div className="space-y-3">
+              <div className="px-1 text-xs font-medium text-[var(--muted)]">
+                Supporting Passages ({persistedResult.hits.length})
+              </div>
 
-            {persistedResult.hits.map((hit) => {
-              const isOpen = expandedChunkId === hit.chunk_id;
-              return (
-                <div
-                  id={`hit-${hit.chunk_id}`}
-                  key={hit.chunk_id}
-                  className="rounded-xl border border-[var(--border)] bg-[var(--panel)] transition hover:border-indigo-500/30"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setExpandedChunkId(isOpen ? null : hit.chunk_id)}
-                    className="flex w-full items-baseline justify-between gap-4 px-5 py-4 text-left"
+              {persistedResult.hits.map((hit) => {
+                const isOpen = expandedChunkId === hit.chunk_id;
+                return (
+                  <div
+                    id={`hit-${hit.chunk_id}`}
+                    key={hit.chunk_id}
+                    className="rounded-xl border border-[var(--border)] bg-[var(--panel)] transition hover:border-indigo-500/35"
                   >
-                    <div className="min-w-0">
-                      <span className="tabular mr-2.5 font-mono text-xs text-indigo-400">
-                        [{hit.rank}]
-                      </span>
-                      <span className="text-sm font-medium text-[var(--ink)]">
-                        {hit.title || hit.document_id}
-                      </span>
-                      <span className="ml-2 text-xs text-[var(--muted)]">
-                        {hit.court || 'Statutory Extract'} · {hit.decision_date || 'Undated'}
-                        {hit.from_graph ? ' · Graph' : ''}
-                      </span>
-                    </div>
-                    <span className="tabular shrink-0 font-mono text-xs text-[var(--muted)]">
-                      {hit.score.toFixed(4)}
-                    </span>
-                  </button>
-
-                  {isOpen && (
-                    <div className="border-t border-[var(--border)] px-5 py-4">
-                      <p className="font-serif text-[15px] leading-[1.8] text-[var(--ink-body)]">
-                        {hit.text}
-                      </p>
-                      <div className="tabular mt-3 font-mono text-[11px] text-[var(--muted)]">
-                        {hit.document_id} · offsets {hit.offset_start}:{hit.offset_end}
-                        {hit.pdf_path && hit.pdf_page ? ` · ${hit.pdf_path} p.${hit.pdf_page}` : ''}
+                    <button
+                      type="button"
+                      onClick={() => setExpandedChunkId(isOpen ? null : hit.chunk_id)}
+                      className="flex w-full items-baseline justify-between gap-4 px-5 py-4 text-left"
+                    >
+                      <div className="min-w-0">
+                        <span className="tabular mr-2.5 font-mono text-xs text-[var(--accent-text)]">
+                          [{hit.rank}]
+                        </span>
+                        <span className="text-sm font-medium text-[var(--ink)]">
+                          {hit.title || hit.document_id}
+                        </span>
+                        <span className="ml-2 text-xs text-[var(--muted)]">
+                          {hit.court || 'Statutory Extract'} · {hit.decision_date || 'Undated'}
+                          {hit.from_graph ? ' · Graph' : ''}
+                        </span>
                       </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+                      <span className="tabular shrink-0 font-mono text-xs text-[var(--muted)]">
+                        {hit.score.toFixed(4)}
+                      </span>
+                    </button>
+
+                    {isOpen && (
+                      <div className="border-t border-[var(--border)] px-5 py-4">
+                        <p className="font-serif text-[15px] leading-[1.8] text-[var(--ink-body)]">
+                          {hit.text}
+                        </p>
+                        <div className="tabular mt-3 font-mono text-[11px] text-[var(--muted)]">
+                          {hit.document_id} · offsets {hit.offset_start}:{hit.offset_end}
+                          {hit.pdf_path && hit.pdf_page
+                            ? ` · ${hit.pdf_path} p.${hit.pdf_page}`
+                            : ''}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] px-5 py-4 text-xs text-[var(--muted)]">
+              No passages matched the active metadata filters. Open{' '}
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                className="font-medium text-[var(--accent-text)] hover:underline"
+              >
+                Filters &amp; Graph Diff
+              </button>{' '}
+              to reset filters.
+            </div>
+          )}
         </div>
       )}
 
@@ -416,53 +456,59 @@ export const SearchTab: React.FC<SearchTabProps> = ({
           {persistedResult?.graph_info && (
             <div className="space-y-3 border-b border-[var(--border)] pb-6">
               <div className="font-semibold text-[var(--ink)]">Examined Graph Paths</div>
-              <table className="w-full text-left">
-                <thead className="border-b border-[var(--border)] text-[var(--muted)]">
-                  <tr>
-                    <th className="py-2 font-medium">Source</th>
-                    <th className="py-2 font-medium">Relation</th>
-                    <th className="py-2 font-medium">Target</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--border)] font-mono text-[11px]">
-                  {persistedResult.graph_info.examined_paths.map((p, idx) => (
-                    <tr key={idx}>
-                      <td className="py-2 pr-2">{p.source}</td>
-                      <td className="py-2 pr-2 font-sans text-[var(--muted)]">{p.relation}</td>
-                      <td className="py-2">{p.target}</td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead className="border-b border-[var(--border)] text-[var(--muted)]">
+                    <tr>
+                      <th className="py-2 font-medium">Source</th>
+                      <th className="py-2 font-medium">Relation</th>
+                      <th className="py-2 font-medium">Target</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border)] font-mono text-[11px]">
+                    {persistedResult.graph_info.examined_paths.map((p, idx) => (
+                      <tr key={idx}>
+                        <td className="py-2 pr-2">{p.source}</td>
+                        <td className="py-2 pr-2 font-sans text-[var(--muted)]">{p.relation}</td>
+                        <td className="py-2">{p.target}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
 
           <div className="space-y-3">
             <div className="font-semibold text-[var(--ink)]">Graph Off vs On (Q01, Q09, Q10)</div>
-            <table className="tabular w-full text-left">
-              <thead className="border-b border-[var(--border)] text-[var(--muted)]">
-                <tr>
-                  <th className="py-2 font-medium">Mode</th>
-                  <th className="py-2 font-medium">Passage R@5</th>
-                  <th className="py-2 font-medium">Doc R@5</th>
-                  <th className="py-2 font-medium">Doc MRR@5</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border)] font-mono">
-                <tr>
-                  <td className="py-2 font-sans">Graph OFF</td>
-                  <td className="py-2">{benchmarks.graphAverages.graph_off_passage_recall_at_5.toFixed(4)}</td>
-                  <td className="py-2">{benchmarks.graphAverages.graph_off_doc_recall_at_5.toFixed(4)}</td>
-                  <td className="py-2">{benchmarks.graphAverages.graph_off_doc_mrr_at_5.toFixed(4)}</td>
-                </tr>
-                <tr>
-                  <td className="py-2 font-sans font-semibold text-indigo-400">Graph ON</td>
-                  <td className="py-2">{benchmarks.graphAverages.graph_on_passage_recall_at_5.toFixed(4)}</td>
-                  <td className="py-2">{benchmarks.graphAverages.graph_on_doc_recall_at_5.toFixed(4)}</td>
-                  <td className="py-2">{benchmarks.graphAverages.graph_on_doc_mrr_at_5.toFixed(4)}</td>
-                </tr>
-              </tbody>
-            </table>
+            <div className="overflow-x-auto">
+              <table className="tabular w-full text-left">
+                <thead className="border-b border-[var(--border)] text-[var(--muted)]">
+                  <tr>
+                    <th className="py-2 font-medium">Mode</th>
+                    <th className="py-2 font-medium">Passage R@5</th>
+                    <th className="py-2 font-medium">Doc R@5</th>
+                    <th className="py-2 font-medium">Doc MRR@5</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border)] font-mono">
+                  <tr>
+                    <td className="py-2 font-sans">Graph OFF</td>
+                    <td className="py-2">{benchmarks.graphAverages.graph_off_passage_recall_at_5.toFixed(4)}</td>
+                    <td className="py-2">{benchmarks.graphAverages.graph_off_doc_recall_at_5.toFixed(4)}</td>
+                    <td className="py-2">{benchmarks.graphAverages.graph_off_doc_mrr_at_5.toFixed(4)}</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 font-sans font-semibold text-[var(--accent-text)]">
+                      Graph ON
+                    </td>
+                    <td className="py-2">{benchmarks.graphAverages.graph_on_passage_recall_at_5.toFixed(4)}</td>
+                    <td className="py-2">{benchmarks.graphAverages.graph_on_doc_recall_at_5.toFixed(4)}</td>
+                    <td className="py-2">{benchmarks.graphAverages.graph_on_doc_mrr_at_5.toFixed(4)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </Drawer>

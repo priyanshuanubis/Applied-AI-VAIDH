@@ -55,7 +55,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+    <div className="flex h-dvh w-full overflow-hidden bg-[var(--bg)] text-[var(--ink)]">
       <Rail
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -66,7 +66,7 @@ export default function App() {
         onReset={handleReset}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <TopBar
           matterId={matterId}
           onChangeMatter={handleChangeMatter}
@@ -76,7 +76,7 @@ export default function App() {
           onOpenAudit={() => setAuditOpen(true)}
         />
 
-        <main className="flex-1 overflow-y-auto px-6 py-7 lg:px-10">
+        <main className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-10">
           {activeTab === 'documents' && (
             <DocumentsTab
               matterId={matterId}
@@ -139,7 +139,7 @@ export default function App() {
                 }
                 className="rounded accent-indigo-500"
               />
-              <span>Simulate unreadable PDF (`PDF_READ_ERROR`)</span>
+              <span>Simulate unreadable PDF (PDF_READ_ERROR)</span>
             </label>
             <label className="flex cursor-pointer items-center gap-2 text-[var(--ink-body)]">
               <input
@@ -150,16 +150,14 @@ export default function App() {
                 }
                 className="rounded accent-indigo-500"
               />
-              <span>Simulate unavailable model (`MODEL_UNAVAILABLE_ERROR`)</span>
+              <span>Simulate unavailable model (MODEL_UNAVAILABLE_ERROR)</span>
             </label>
           </div>
 
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={() => {
-                setTheme((t) => (t === 'dark' ? 'paper' : 'dark'));
-              }}
+              onClick={() => setTheme((t) => (t === 'dark' ? 'paper' : 'dark'))}
               className="rounded-lg border border-[var(--border)] bg-[var(--panel-alt)] px-3.5 py-2 font-medium text-[var(--ink)]"
             >
               Theme: {theme === 'dark' ? 'Dark Studio' : 'Warm Paper'}

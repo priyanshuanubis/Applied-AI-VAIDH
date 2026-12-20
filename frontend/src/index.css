@@ -12,8 +12,16 @@
   --ink-body: #CBD5E1;
   --muted: #94A3B8;
   --accent: #6366F1;
+  --accent-text: #818CF8;
   --accent-soft: rgba(99, 102, 241, 0.14);
+  --amber-text: #FBBF24;
+  --amber-body: #FDE68A;
   --amber-soft: rgba(245, 158, 11, 0.12);
+  --amber-border: rgba(245, 158, 11, 0.28);
+  --emerald-text: #34D399;
+  --rose-text: #FDA4AF;
+  --rose-soft: rgba(244, 63, 94, 0.12);
+  --rose-border: rgba(244, 63, 94, 0.28);
 }
 
 [data-theme='paper'] {
@@ -23,10 +31,18 @@
   --border: #E5E3DC;
   --ink: #1C1917;
   --ink-body: #292524;
-  --muted: #78716C;
+  --muted: #57534E;
   --accent: #4338CA;
-  --accent-soft: rgba(67, 56, 202, 0.08);
+  --accent-text: #3730A3;
+  --accent-soft: rgba(67, 56, 202, 0.09);
+  --amber-text: #92400E;
+  --amber-body: #78350F;
   --amber-soft: rgba(217, 119, 6, 0.09);
+  --amber-border: rgba(217, 119, 6, 0.32);
+  --emerald-text: #047857;
+  --rose-text: #9F1239;
+  --rose-soft: rgba(225, 29, 72, 0.07);
+  --rose-border: rgba(225, 29, 72, 0.28);
 }
 
 body {

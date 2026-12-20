@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { AlertTriangle } from 'lucide-react';
 import { SimulationFlags } from '../types/vaidh';
 import { getSystemBenchmarks } from '../api/vaidhClient';
 import { Drawer } from './Drawer';
@@ -18,6 +19,24 @@ export const SystemTab: React.FC<SystemTabProps> = ({ simulation }) => {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
+      {/* Inline Diagnostic Banner when Simulation Active */}
+      {hasFault && (
+        <div className="rounded-2xl border border-[var(--amber-border)] bg-[var(--amber-soft)] p-4 text-xs text-[var(--amber-body)]">
+          <div className="flex items-center gap-2 font-semibold text-[var(--amber-text)]">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>Simulated Failure Diagnostics Active</span>
+          </div>
+          <div className="mt-2 space-y-1 font-mono text-[11px]">
+            {simulation.unreadablePdf && (
+              <div>• Step=pdf_processor.process_pdf_page — {sc.simulated_failures.unreadable_pdf_error}</div>
+            )}
+            {simulation.unavailableModel && (
+              <div>• Step=reranker.load_checkpoint — {sc.simulated_failures.unavailable_model_error}</div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Minimal 4-Metric Row */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-5">
@@ -25,7 +44,7 @@ export const SystemTab: React.FC<SystemTabProps> = ({ simulation }) => {
           <div className="tabular mt-1.5 font-mono text-2xl font-semibold text-[var(--ink)]">
             {after.mean_latency_ms} ms
           </div>
-          <div className="tabular mt-1 text-xs text-emerald-400">
+          <div className="tabular mt-1 text-xs text-[var(--emerald-text)]">
             −{sys.optimization_benchmark.improvements.mean_latency_reduction_pct}% vs uncached
           </div>
         </div>
@@ -35,7 +54,7 @@ export const SystemTab: React.FC<SystemTabProps> = ({ simulation }) => {
           <div className="tabular mt-1.5 font-mono text-2xl font-semibold text-[var(--ink)]">
             {after.index_array_mib} MiB
           </div>
-          <div className="tabular mt-1 text-xs text-emerald-400">
+          <div className="tabular mt-1 text-xs text-[var(--emerald-text)]">
             −{sys.optimization_benchmark.improvements.index_memory_reduction_pct}% float16
           </div>
         </div>
@@ -61,44 +80,46 @@ export const SystemTab: React.FC<SystemTabProps> = ({ simulation }) => {
           <h2 className="mb-4 text-sm font-semibold text-[var(--ink)]">
             Latency &amp; Memory Optimization
           </h2>
-          <table className="tabular w-full text-left text-[13px]">
-            <thead className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
-              <tr>
-                <th className="py-2 font-medium">Mode</th>
-                <th className="py-2 font-medium">Mean ms</th>
-                <th className="py-2 font-medium">Median ms</th>
-                <th className="py-2 font-medium">Index MiB</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border)] font-mono">
-              <tr>
-                <td className="py-3 font-sans text-[var(--muted)]">Before (float32)</td>
-                <td className="py-3">{before.mean_latency_ms}</td>
-                <td className="py-3">{before.median_latency_ms}</td>
-                <td className="py-3">{before.index_array_mib}</td>
-              </tr>
-              <tr>
-                <td className="py-3 font-sans font-medium text-indigo-400">
-                  After (Cached + float16)
-                </td>
-                <td className="py-3 font-medium">{after.mean_latency_ms}</td>
-                <td className="py-3 font-medium">{after.median_latency_ms}</td>
-                <td className="py-3 font-medium">{after.index_array_mib}</td>
-              </tr>
-            </tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <table className="tabular w-full text-left text-[13px]">
+              <thead className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
+                <tr>
+                  <th className="py-2 pr-3 font-medium">Mode</th>
+                  <th className="py-2 px-3 font-medium">Mean ms</th>
+                  <th className="py-2 px-3 font-medium">Median ms</th>
+                  <th className="py-2 pl-3 font-medium">Index MiB</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border)] font-mono">
+                <tr>
+                  <td className="py-3 pr-3 font-sans text-[var(--muted)]">Before (float32)</td>
+                  <td className="py-3 px-3">{before.mean_latency_ms}</td>
+                  <td className="py-3 px-3">{before.median_latency_ms}</td>
+                  <td className="py-3 pl-3">{before.index_array_mib}</td>
+                </tr>
+                <tr>
+                  <td className="py-3 pr-3 font-sans font-medium text-[var(--accent-text)]">
+                    After (Cached + float16)
+                  </td>
+                  <td className="py-3 px-3 font-medium">{after.mean_latency_ms}</td>
+                  <td className="py-3 px-3 font-medium">{after.median_latency_ms}</td>
+                  <td className="py-3 pl-3 font-medium">{after.index_array_mib}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
           <p className="mt-4 text-xs leading-relaxed text-[var(--muted)]">
             {sys.optimization_benchmark.scaling_analysis}
           </p>
         </div>
 
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6">
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4 flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-[var(--ink)]">Client B Isolation Card</h2>
             <button
               type="button"
               onClick={() => setDiagOpen(true)}
-              className="text-xs font-medium text-indigo-400 hover:underline"
+              className="shrink-0 text-xs font-medium text-[var(--accent-text)] hover:underline"
             >
               {hasFault ? 'Active fault diagnostics' : 'Failure diagnostics'}
             </button>
@@ -109,7 +130,7 @@ export const SystemTab: React.FC<SystemTabProps> = ({ simulation }) => {
               <div className="font-medium text-[var(--ink)]">
                 Matter A petition &amp; replies blocked for Client B
               </div>
-              <div className="mt-0.5 font-mono text-[11px] text-[var(--muted)]">
+              <div className="mt-0.5 break-all font-mono text-[11px] text-[var(--muted)]">
                 {sc.scope_b_error_msg}
               </div>
             </div>
